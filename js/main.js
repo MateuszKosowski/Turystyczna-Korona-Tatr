@@ -892,11 +892,7 @@ function updateProfileSummaries() {
     });
 
     // Kafelki na stronie głównej: ostatnie wejście i najbliższa odznaka.
-    const lastEntry = places
-      .filter((place) => completedPlaces[person].has(place.id))
-      .map((place) => ({ place, date: profileEntries[person]?.[place.id]?.date }))
-      .filter((item) => item.date)
-      .sort((first, second) => second.date.localeCompare(first.date))[0];
+    const lastEntry = getDatedEntries(person).at(-1);
     document.querySelectorAll(`[data-last-entry="${person}"]`).forEach((element) => {
       if (!lastEntry) {
         element.textContent = "";
@@ -924,6 +920,52 @@ function updateProfileSummaries() {
       const count = document.createElement("strong");
       count.textContent = `${missing} ${missing === 1 ? "miejsca" : "miejsc"}`;
       element.append(`do ${nextBadge.name} odznaki brakuje `, count);
+    });
+  });
+}
+
+// Zdobyte miejsca z datą, od najstarszego; przy tej samej dacie decyduje dayOrder.
+function getDatedEntries(person) {
+  return places
+    .filter((place) => completedPlaces[person]?.has(place.id))
+    .map((place) => ({ place, entry: profileEntries[person]?.[place.id] }))
+    .filter((item) => item.entry?.date)
+    .map((item) => ({ ...item, date: item.entry.date }))
+    .sort((first, second) =>
+      first.date.localeCompare(second.date) ||
+      (first.entry.dayOrder ?? 0) - (second.entry.dayOrder ?? 0));
+}
+
+// "4:35 h" → 275 minut
+function parseDurationMinutes(value) {
+  const match = /^(\d+):(\d{2})/.exec(value ?? "");
+  return match ? Number(match[1]) * 60 + Number(match[2]) : 0;
+}
+
+function formatRouteDetails(route) {
+  if (!route) return "";
+  const distanceFormatter = new Intl.NumberFormat("pl-PL", { maximumFractionDigits: 1 });
+  const details = [];
+  if (Number.isFinite(route.distanceKm)) details.push(`${distanceFormatter.format(route.distanceKm)} km`);
+  if (Number.isFinite(route.ascentM)) details.push(`${route.ascentM} m w górę`);
+  if (route.duration) details.push(route.duration);
+  return details.join(" · ");
+}
+
+function updateRouteTotals() {
+  Object.keys(completedPlaces).forEach((person) => {
+    const routes = getDatedEntries(person).map((item) => item.entry.route).filter(Boolean);
+    const distance = routes.reduce((sum, route) => sum + (route.distanceKm ?? 0), 0);
+    const ascent = routes.reduce((sum, route) => sum + (route.ascentM ?? 0), 0);
+    const minutes = routes.reduce((sum, route) => sum + parseDurationMinutes(route.duration), 0);
+    const values = {
+      distance: new Intl.NumberFormat("pl-PL", { maximumFractionDigits: 1 }).format(distance),
+      ascent: new Intl.NumberFormat("pl-PL", { useGrouping: true }).format(ascent),
+      time: `${Math.floor(minutes / 60)} h ${String(minutes % 60).padStart(2, "0")} min`,
+    };
+
+    document.querySelectorAll(`[data-route-total="${person}"]`).forEach((element) => {
+      element.textContent = routes.length ? values[element.dataset.routeTotalKind] : "—";
     });
   });
 }
@@ -962,6 +1004,7 @@ function formatEntryDate(value, style = "long") {
 function createFolderCard(place, person) {
   const entry = profileEntries[person]?.[place.id];
   const hasPage = Boolean(entry?.page);
+  const item = document.createElement("li");
   const card = document.createElement(hasPage ? "a" : "article");
   const isCompleted = completedPlaces[person]?.has(place.id) ?? false;
   const photoCount = getPhotoCount(person, place.id);
@@ -969,11 +1012,17 @@ function createFolderCard(place, person) {
   const openLabel = photoCount > 0 ? "Otwórz galerię" : "Otwórz wpis";
   const typeLabel = place.type === "przelecz" ? "Przełęcz" : "Szczyt";
   const accessibleDate = entry?.date ? formatEntryDate(entry.date) : "data do uzupełnienia";
+  const [year, month, day] = entry?.date?.split("-") ?? [];
   const dateMarkup = entry?.date
-    ? `<time class="folder-date" datetime="${entry.date}">Zdobyty ${formatEntryDate(entry.date, "short")}</time>`
-    : "";
+    ? `<time class="journal-date" datetime="${entry.date}"><strong>${Number(day)}.${month}</strong><span>${year}</span></time>`
+    : `<span class="journal-date is-missing">data do uzupełnienia</span>`;
+  const routeDetails = formatRouteDetails(entry?.route);
 
-  card.className = `folder-card${isCompleted ? " is-completed" : " is-empty"}${hasPage ? " has-entry" : ""}${photoCount > 0 ? " has-gallery" : ""}`;
+  item.className = "journal-item";
+  card.className = `journal-entry${isCompleted ? " is-completed" : " is-empty"}${hasPage ? " has-entry" : ""}${photoCount > 0 ? " has-gallery" : ""}`;
+  // skala: najwyższe miejsce listy TKT (Rysy, 2503 m) = pełny pasek
+  const highestPlace = Math.max(...places.map((other) => other.height));
+  card.style.setProperty("--height-share", `${Math.round((place.height / highestPlace) * 100)}%`);
   if (hasPage) {
     card.href = entry.page;
     card.setAttribute(
@@ -982,28 +1031,30 @@ function createFolderCard(place, person) {
     );
   }
   card.innerHTML = `
-    <div class="folder-card-topline">
-      <span class="folder-index">${String(place.id).padStart(2, "0")}</span>
-      <span class="folder-photo-count">${photoLabel}</span>
-    </div>
-    <span class="folder-icon" aria-hidden="true">
-      <svg viewBox="0 0 24 24">
-        <path d="M2.5 6.5h6l2 2h11v10.5h-19z"></path>
-        <path d="M2.5 9h19"></path>
-      </svg>
+    ${dateMarkup}
+    <span class="journal-node" aria-hidden="true"></span>
+    <span class="journal-main">
+      <span class="journal-meta">
+        <span>nr ${String(place.id).padStart(2, "0")}</span>
+        <span>${typeLabel}</span>
+        <abbr title="${countryNames[place.country]}">${place.country}</abbr>
+      </span>
+      <h3></h3>
+      ${routeDetails ? `<span class="journal-route">Podejście: ${routeDetails}</span>` : ""}
     </span>
-    <div class="folder-card-copy">
-      <p>${typeLabel} <span aria-hidden="true">·</span> ${place.height} m n.p.m.</p>
-      <h3>${place.name}</h3>
-      ${dateMarkup}
-    </div>
-    <div class="folder-card-footer">
-      <span class="folder-state"><i aria-hidden="true"></i>${hasPage ? openLabel : isCompleted ? "Zdobyty" : "Brak wpisu"}</span>
-      <abbr title="${countryNames[place.country]}">${place.country}</abbr>
-    </div>
+    <span class="journal-height">
+      <strong>${place.height}</strong> m n.p.m.
+      <span class="journal-height-bar" aria-hidden="true"></span>
+    </span>
+    <span class="journal-open">
+      <span class="journal-photos">${photoLabel}</span>
+      <span class="journal-action">${hasPage ? openLabel : isCompleted ? "Zdobyty" : "Brak wpisu"}${hasPage ? `<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5"></path></svg>` : ""}</span>
+    </span>
   `;
+  card.querySelector("h3").textContent = place.name;
+  item.append(card);
 
-  return card;
+  return item;
 }
 
 function initializeProfileFolders() {
@@ -1032,10 +1083,11 @@ function initializeProfileFolders() {
         const firstDate = firstEntry?.date;
         const secondDate = secondEntry?.date;
 
+        // dziennik: najnowsze wejście na górze
         if (firstDate && secondDate) {
-          const dateOrder = firstDate.localeCompare(secondDate);
+          const dateOrder = secondDate.localeCompare(firstDate);
           if (dateOrder !== 0) return dateOrder;
-          return (firstEntry?.dayOrder ?? 0) - (secondEntry?.dayOrder ?? 0);
+          return (secondEntry?.dayOrder ?? 0) - (firstEntry?.dayOrder ?? 0);
         }
         if (firstDate) return -1;
         if (secondDate) return 1;
@@ -1054,7 +1106,7 @@ function initializeProfileFolders() {
       : filteredPlaces.slice(0, FOLDER_PREVIEW_LIMIT);
 
     if (visiblePlaces.length === 0) {
-      const emptyMessage = document.createElement("p");
+      const emptyMessage = document.createElement("li");
       emptyMessage.className = "folder-no-results";
       emptyMessage.textContent = "Nie znaleziono katalogu pasującego do wybranych kryteriów.";
       grid.replaceChildren(emptyMessage);
@@ -1364,6 +1416,7 @@ function initializeStamps() {
 initializePagePosition();
 initializeInternalNavigation();
 updateProfileSummaries();
+updateRouteTotals();
 initializeProfileFolders();
 initializeEntryPage();
 initializeTable();

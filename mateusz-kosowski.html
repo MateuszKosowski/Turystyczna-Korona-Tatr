@@ -10,7 +10,7 @@
     <link rel="stylesheet" href="css/style.css">
     <script src="js/main.js" defer></script>
   </head>
-  <body class="profile-page">
+  <body class="profile-page profile-mateusz">
     <a class="skip-link" href="#main-content">Przejdź do treści</a>
 
     <header class="site-header">
@@ -34,46 +34,52 @@
     <main id="main-content">
       <section class="profile-hero" aria-labelledby="profile-title">
         <div class="container profile-hero-inner">
-          <div class="profile-identity">
-            <span class="profile-avatar" aria-hidden="true">MK</span>
-            <p class="eyebrow"><span aria-hidden="true"></span> Profil Mateusza</p>
-            <h1 id="profile-title">Mateusz Kosowski</h1>
-            <p class="profile-lead">
-              Osobisty dziennik wejść, tras i fotografii z kolejnych miejsc Turystycznej
-              Korony Tatr.
-            </p>
+          <div class="profile-head">
+            <div class="profile-identity">
+              <span class="profile-avatar" aria-hidden="true">MK</span>
+              <div class="profile-intro">
+                <p class="eyebrow"><span aria-hidden="true"></span> Profil Mateusza</p>
+                <h1 id="profile-title">Mateusz Kosowski</h1>
+                <p class="profile-lead">
+                  Osobisty dziennik wejść, tras i fotografii z kolejnych miejsc Turystycznej
+                  Korony Tatr.
+                </p>
+              </div>
+            </div>
+
+            <div class="profile-progress">
+              <div class="profile-progress-heading">
+                <p class="profile-count">
+                  <strong data-completed="mateusz">0</strong>
+                  <span>z 60 zdobytych</span>
+                </p>
+                <p class="profile-progress-note">
+                  <span class="profile-stage" data-stage="mateusz">Początek drogi</span>
+                  <span data-percentage="mateusz">0%</span> drogi do Złotej Odznaki
+                </p>
+              </div>
+
+              <div
+                class="profile-progress-track"
+                role="progressbar"
+                aria-label="Postęp Mateusza w Turystycznej Koronie Tatr"
+                aria-valuemin="0"
+                aria-valuemax="60"
+                aria-valuenow="0"
+                data-progressbar="mateusz"
+              >
+                <span data-progress="mateusz"></span>
+              </div>
+              <ol class="profile-badges" aria-label="Progi odznak">
+                <li style="--at: 33.333%"><strong>20</strong> Brązowa</li>
+                <li style="--at: 66.667%"><strong>40</strong> Srebrna</li>
+                <li style="--at: 100%"><strong>60</strong> Złota</li>
+              </ol>
+            </div>
           </div>
 
-          <div class="profile-overview">
-            <div class="profile-progress-heading">
-              <div>
-                <span>Postęp do Złotej Odznaki</span>
-                <strong><span data-completed="mateusz">0</span><small> / 60</small></strong>
-              </div>
-              <span class="profile-stage" data-stage="mateusz">Początek drogi</span>
-            </div>
-
-            <div
-              class="profile-progress-track"
-              role="progressbar"
-              aria-label="Postęp Mateusza w Turystycznej Koronie Tatr"
-              aria-valuemin="0"
-              aria-valuemax="60"
-              aria-valuenow="0"
-              data-progressbar="mateusz"
-            >
-              <span data-progress="mateusz"></span>
-            </div>
-
+          <div class="profile-stats-block">
             <dl class="profile-stats">
-              <div>
-                <dt>Zdobyte</dt>
-                <dd><span data-completed="mateusz">0</span><small> z 60</small></dd>
-              </div>
-              <div>
-                <dt>Realizacja</dt>
-                <dd data-percentage="mateusz">0%</dd>
-              </div>
               <div>
                 <dt>Do Brązowej</dt>
                 <dd><span data-to-bronze="mateusz">20</span><small> miejsc</small></dd>
@@ -82,7 +88,23 @@
                 <dt>Galerie</dt>
                 <dd><span data-gallery-count="mateusz">0</span><small> aktywnych</small></dd>
               </div>
+              <div>
+                <dt>Dystans podejść</dt>
+                <dd><span data-route-total="mateusz" data-route-total-kind="distance">—</span><small> km</small></dd>
+              </div>
+              <div>
+                <dt>Przewyższenie</dt>
+                <dd><span data-route-total="mateusz" data-route-total-kind="ascent">—</span><small> m w górę</small></dd>
+              </div>
+              <div>
+                <dt>Czas podejść</dt>
+                <dd><span data-route-total="mateusz" data-route-total-kind="time">—</span></dd>
+              </div>
             </dl>
+            <p class="profile-stats-note">
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13V3M4 7l4-4 4 4"></path></svg>
+              Tylko w górę: od startu do szczytu, bez zejść i powrotów.
+            </p>
           </div>
         </div>
       </section>
@@ -128,7 +150,7 @@
             <p><span class="folder-empty-dot" aria-hidden="true"></span> Zdobyte miejsca czekają na zdjęcia</p>
           </div>
 
-          <div class="folder-grid" id="profile-folders" data-profile="mateusz"></div>
+          <ol class="journal" id="profile-folders" data-profile="mateusz"></ol>
 
           <button class="button button-secondary folder-toggle" id="folder-toggle" type="button" hidden>
             <span>Pokaż wszystkie katalogi</span>
