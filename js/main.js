@@ -890,6 +890,41 @@ function updateProfileSummaries() {
     document.querySelectorAll(`[data-stage="${person}"]`).forEach((element) => {
       element.textContent = stage;
     });
+
+    // Kafelki na stronie głównej: ostatnie wejście i najbliższa odznaka.
+    const lastEntry = places
+      .filter((place) => completedPlaces[person].has(place.id))
+      .map((place) => ({ place, date: profileEntries[person]?.[place.id]?.date }))
+      .filter((item) => item.date)
+      .sort((first, second) => second.date.localeCompare(first.date))[0];
+    document.querySelectorAll(`[data-last-entry="${person}"]`).forEach((element) => {
+      if (!lastEntry) {
+        element.textContent = "";
+        return;
+      }
+      element.innerHTML = "";
+      element.append("Ostatnie wejście: ");
+      const name = document.createElement("strong");
+      name.textContent = lastEntry.place.name;
+      element.append(name, `, ${formatEntryDate(lastEntry.date)}`);
+    });
+
+    const nextBadge = [
+      { at: 20, name: "brązowej" },
+      { at: 40, name: "srebrnej" },
+      { at: 60, name: "złotej" },
+    ].find((badge) => completed < badge.at);
+    document.querySelectorAll(`[data-next-badge="${person}"]`).forEach((element) => {
+      element.innerHTML = "";
+      if (!nextBadge) {
+        element.textContent = "Złota odznaka zdobyta";
+        return;
+      }
+      const missing = nextBadge.at - completed;
+      const count = document.createElement("strong");
+      count.textContent = `${missing} ${missing === 1 ? "miejsca" : "miejsc"}`;
+      element.append(`do ${nextBadge.name} odznaki brakuje `, count);
+    });
   });
 }
 
