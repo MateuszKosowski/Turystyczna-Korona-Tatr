@@ -1256,38 +1256,64 @@ function initializeEntryPage() {
     gallery.replaceChildren(fragment);
   }
 
+  // kolor osoby jak na profilu i mapie
+  document.body.classList.add(`profile-${person}`);
+
   const route = entry.route;
   const routeCard = document.querySelector("[data-route-card]");
-  const routePending = document.querySelector("[data-route-pending]");
   const routeLink = document.querySelector("[data-route-link]");
   const distanceFormatter = new Intl.NumberFormat("pl-PL", { maximumFractionDigits: 1 });
+  // brak danych: kreska i schowana jednostka
+  const setValue = (selector, value) => {
+    document.querySelectorAll(selector).forEach((element) => {
+      element.textContent = value ?? "—";
+      const unit = element.nextElementSibling;
+      if (unit?.tagName === "SMALL") unit.hidden = value == null;
+    });
+  };
 
-  document.querySelectorAll("[data-route-label]").forEach((element) => {
-    element.textContent = route?.label ?? "Do uzupełnienia";
-  });
-  document.querySelectorAll("[data-route-distance]").forEach((element) => {
-    const details = [];
-
-    if (route?.duration) details.push(route.duration);
-    if (Number.isFinite(route?.distanceKm)) {
-      details.push(`${distanceFormatter.format(route.distanceKm)} km`);
-    }
-
-    element.textContent = details.join(" · ") || "—";
-  });
-  document.querySelectorAll("[data-route-ascent]").forEach((element) => {
-    element.textContent = Number.isFinite(route?.ascentM) ? `${route.ascentM} m` : "—";
-  });
-  document.querySelectorAll("[data-route-descent]").forEach((element) => {
-    element.textContent = Number.isFinite(route?.descentM) ? `${route.descentM} m` : "—";
-  });
+  setValue("[data-route-duration]", route?.duration);
+  setValue(
+    "[data-route-km]",
+    Number.isFinite(route?.distanceKm) ? distanceFormatter.format(route.distanceKm) : null,
+  );
+  setValue("[data-route-ascent]", Number.isFinite(route?.ascentM) ? route.ascentM : null);
+  setValue("[data-route-descent]", Number.isFinite(route?.descentM) ? route.descentM : null);
 
   routeCard?.classList.toggle("is-pending", !route);
-  if (routePending) routePending.hidden = Boolean(route);
   if (routeLink) {
     routeLink.hidden = !route?.mapUrl;
     if (route?.mapUrl) routeLink.href = route.mapUrl;
   }
+
+  document.querySelectorAll("[data-route-trail]").forEach((element) => {
+    element.replaceChildren(...createRouteText(route?.label));
+  });
+}
+
+// Opis trasy "A → czerwony szlak → B → …": miejsca wyróżnione,
+// odcinki szlaku przygaszone, strzałki jako delikatne łączniki.
+function createRouteText(label) {
+  if (!label) return [document.createTextNode("Trasa do uzupełnienia.")];
+
+  const nodes = [];
+  label.split("→").map((part) => part.trim()).filter(Boolean).forEach((part, index) => {
+    if (index > 0) {
+      const arrow = document.createElement("span");
+      arrow.className = "route-arrow";
+      arrow.setAttribute("aria-hidden", "true");
+      arrow.textContent = " → ";
+      nodes.push(arrow);
+    }
+
+    const isTrail = /^(czerwony|niebieski|zielony|żółty|czarny)\s+szlak/i.test(part);
+    const element = document.createElement(isTrail ? "span" : "strong");
+    element.className = isTrail ? "route-trail" : "route-place";
+    element.textContent = part;
+    nodes.push(element);
+  });
+
+  return nodes;
 }
 
 function initializeTable() {

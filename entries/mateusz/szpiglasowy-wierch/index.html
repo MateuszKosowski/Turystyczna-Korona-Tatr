@@ -58,29 +58,36 @@
                   <dd><time datetime="2024-07-13" data-entry-date>13 lipca 2024</time></dd>
                 </div>
               </dl>
+
+              <div class="entry-stats-block" data-route-card>
+                <dl class="entry-stats">
+                  <div>
+                    <dt>Czas podejścia</dt>
+                    <dd data-route-duration>5:25 h</dd>
+                  </div>
+                  <div>
+                    <dt>Dystans</dt>
+                    <dd><span data-route-km>11,4</span><small> km</small></dd>
+                  </div>
+                  <div>
+                    <dt>W górę</dt>
+                    <dd><span data-route-ascent>1300</span><small> m</small></dd>
+                  </div>
+                  <div>
+                    <dt>W dół po drodze</dt>
+                    <dd><span data-route-descent>113</span><small> m</small></dd>
+                  </div>
+                </dl>
+                <p class="profile-stats-note">
+                  <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13V3M4 7l4-4 4 4"></path></svg>
+                  Tylko podejście: od startu do szczytu, bez powrotu.
+                </p>
+              </div>
             </div>
 
-            <div class="entry-details" data-route-card>
-              <h2 class="entry-details-title">Informacje o wejściu</h2>
-
-              <dl class="entry-details-list">
-                <div>
-                  <dt>Trasa</dt>
-                  <dd data-route-label>Palenica Białczańska → Szpiglasowy Wierch</dd>
-                </div>
-                <div>
-                  <dt>Czas i dystans</dt>
-                  <dd data-route-distance>5:25 h · 11,4 km</dd>
-                </div>
-                <div>
-                  <dt>Suma podejść</dt>
-                  <dd data-route-ascent>1300 m</dd>
-                </div>
-                <div>
-                  <dt>Suma zejść</dt>
-                  <dd data-route-descent>113 m</dd>
-                </div>
-              </dl>
+            <div class="entry-route">
+              <h2 class="entry-route-title">Trasa podejścia</h2>
+              <p class="route-text" data-route-trail>Palenica Białczańska → Szpiglasowy Wierch</p>
 
               <a
                 class="entry-route-link"
@@ -99,10 +106,7 @@
           <section class="entry-gallery-block" aria-labelledby="gallery-title">
             <div class="entry-gallery-heading">
               <h2 id="gallery-title">Galeria</h2>
-              <p>
-                <strong data-entry-photo-count>6 zdjęć</strong>. Wybierz kadr, aby otworzyć
-                pełnoekranowy podgląd.
-              </p>
+              <p data-entry-gallery-description>6 zdjęć. Wybierz kadr, aby otworzyć pełnoekranowy podgląd.</p>
             </div>
 
             <div class="entry-gallery-grid" id="entry-gallery"></div>

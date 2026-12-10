@@ -58,29 +58,36 @@
                   <dd><time datetime="2025-09-20" data-entry-date>20 września 2025</time></dd>
                 </div>
               </dl>
+
+              <div class="entry-stats-block" data-route-card>
+                <dl class="entry-stats">
+                  <div>
+                    <dt>Czas podejścia</dt>
+                    <dd data-route-duration>5:20 h</dd>
+                  </div>
+                  <div>
+                    <dt>Dystans</dt>
+                    <dd><span data-route-km>9,7</span><small> km</small></dd>
+                  </div>
+                  <div>
+                    <dt>W górę</dt>
+                    <dd><span data-route-ascent>1465</span><small> m</small></dd>
+                  </div>
+                  <div>
+                    <dt>W dół po drodze</dt>
+                    <dd><span data-route-descent>199</span><small> m</small></dd>
+                  </div>
+                </dl>
+                <p class="profile-stats-note">
+                  <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13V3M4 7l4-4 4 4"></path></svg>
+                  Tylko podejście: od startu do szczytu, bez powrotu.
+                </p>
+              </div>
             </div>
 
-            <div class="entry-details" data-route-card>
-              <h2 class="entry-details-title">Informacje o wejściu</h2>
-
-              <dl class="entry-details-list">
-                <div>
-                  <dt>Trasa</dt>
-                  <dd data-route-label>Kuźnice → Kasprowy Wierch → Świnica</dd>
-                </div>
-                <div>
-                  <dt>Czas i dystans</dt>
-                  <dd data-route-distance>5:20 h · 9,7 km</dd>
-                </div>
-                <div>
-                  <dt>Suma podejść</dt>
-                  <dd data-route-ascent>1465 m</dd>
-                </div>
-                <div>
-                  <dt>Suma zejść</dt>
-                  <dd data-route-descent>199 m</dd>
-                </div>
-              </dl>
+            <div class="entry-route">
+              <h2 class="entry-route-title">Trasa podejścia</h2>
+              <p class="route-text" data-route-trail>Kuźnice → Kasprowy Wierch → Świnica</p>
 
               <a
                 class="entry-route-link"
@@ -99,10 +106,7 @@
           <section class="entry-gallery-block" aria-labelledby="gallery-title">
             <div class="entry-gallery-heading">
               <h2 id="gallery-title">Galeria</h2>
-              <p>
-                <strong data-entry-photo-count>8 zdjęć</strong>. Wybierz kadr, aby otworzyć
-                pełnoekranowy podgląd.
-              </p>
+              <p data-entry-gallery-description>8 zdjęć. Wybierz kadr, aby otworzyć pełnoekranowy podgląd.</p>
             </div>
 
             <div class="entry-gallery-grid" id="entry-gallery"></div>

@@ -1578,11 +1578,12 @@ a.journal-entry:hover .journal-action svg {
   background: var(--background);
 }
 
+/* lewa kolumna: nazwa, fakty i liczby; prawa: trasa podejścia */
 .entry-hero-layout {
   display: grid;
-  grid-template-columns: minmax(0, 0.82fr) minmax(420px, 1fr);
-  align-items: end;
-  gap: clamp(4rem, 8vw, 7.5rem);
+  grid-template-columns: minmax(0, 1fr) minmax(320px, 0.8fr);
+  align-items: start;
+  gap: clamp(3rem, 7vw, 6.5rem);
 }
 
 .entry-hero-simple {
@@ -1640,66 +1641,96 @@ a.journal-entry:hover .journal-action svg {
 }
 
 .entry-hero-meta strong {
-  color: var(--accent-light);
+  color: var(--person-text, var(--accent-light));
   font-size: 1rem;
   font-weight: 650;
 }
 
-.entry-details {
+.entry-stats-block {
   width: 100%;
-  max-width: 620px;
-  justify-self: end;
-}
-
-.entry-details-title {
-  margin: 0 0 1.25rem;
-  color: var(--accent-light);
-  font-size: 0.72rem;
-  font-weight: 720;
-  letter-spacing: 0.11em;
-  text-transform: uppercase;
-}
-
-.entry-details-list {
-  width: min(100%, 620px);
-  margin: 0;
+  margin-top: clamp(2.2rem, 4vw, 3rem);
+  padding-top: clamp(1.6rem, 3vw, 2rem);
   border-top: 1px solid var(--line);
 }
 
-.entry-details-list > div {
+.entry-stats {
   display: grid;
-  grid-template-columns: minmax(8rem, 10.5rem) minmax(0, 1fr);
-  align-items: baseline;
-  padding-block: 0.82rem;
-  border-bottom: 1px solid var(--line);
-  column-gap: 1.25rem;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 0;
+  gap: 1.4rem 1.2rem;
 }
 
-.entry-details-list dt {
+.entry-stats > div {
+  min-width: 0;
+  padding-left: 1rem;
+  border-left: 1px solid var(--line);
+}
+
+.entry-stats dt {
   color: var(--muted);
-  font-size: 0.66rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-size: 0.72rem;
 }
 
-.entry-details-list dd {
+.entry-stats dd {
+  margin: 0.4rem 0 0;
+  font-size: 1.45rem;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+}
+
+.entry-stats dd small {
+  color: var(--muted);
+  font-size: 0.76rem;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+.entry-stats-block.is-pending dd {
+  color: var(--muted);
+}
+
+/* Trasa podejścia jako szlak: przystanki i odcinki w kolorach znakowania */
+.entry-route {
+  padding: clamp(1.5rem, 3vw, 2.1rem);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-large);
+  background: rgba(17, 29, 25, 0.55);
+}
+
+.entry-route-title {
+  margin: 0 0 1.4rem;
+  font-size: 1.05rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.route-text {
   margin: 0;
   color: var(--text-soft);
-  font-size: 0.94rem;
-  font-weight: 560;
-  line-height: 1.55;
+  font-size: 0.98rem;
+  line-height: 1.9;
 }
 
-.entry-route-pending {
-  max-width: 620px;
-  margin: 1rem 0 0;
+.route-place {
+  color: var(--text);
+  font-weight: 600;
+}
+
+/* ostatnie miejsce to cel wejścia */
+.route-place:last-child {
+  color: var(--person-text, var(--accent-light));
+}
+
+.route-trail {
   color: var(--muted);
-  font-size: 0.75rem;
-  line-height: 1.65;
 }
 
-.entry-route-pending[hidden],
+.route-arrow {
+  color: var(--muted);
+  opacity: 0.7;
+}
+
 .entry-route-link[hidden] {
   display: none;
 }
@@ -1708,9 +1739,9 @@ a.journal-entry:hover .journal-action svg {
   display: inline-flex;
   min-height: 44px;
   align-items: center;
-  margin-top: 0.85rem;
+  margin-top: 1.2rem;
   gap: 0.55rem;
-  color: var(--accent-light);
+  color: var(--person-text, var(--accent-light));
   font-size: 0.78rem;
   font-weight: 650;
 }
@@ -2431,11 +2462,7 @@ body:has(.gallery-lightbox[open]) {
 
   .entry-hero-layout {
     grid-template-columns: 1fr;
-    gap: 3.5rem;
-  }
-
-  .entry-details {
-    justify-self: start;
+    gap: 3rem;
   }
 
   .entry-gallery-grid {
@@ -2533,10 +2560,10 @@ body:has(.gallery-lightbox[open]) {
     text-align: left;
   }
 
-  .entry-details-list > div {
-    grid-template-columns: 1fr;
-    gap: 0.35rem;
+  .entry-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+
 
   .gallery-lightbox {
     width: calc(100% - 16px);
