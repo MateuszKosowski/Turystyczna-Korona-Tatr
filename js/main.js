@@ -1288,9 +1288,48 @@ window.TKT = Object.freeze({
   normalizeText,
 });
 
+// Książeczka w sekcji „O projekcie”: 60 pól na pieczątki, po 20 na stopień
+// odznaki. Kółko to szczyt, romb to przełęcz (kolejność jak na liście PTT).
+// Przy pierwszym pojawieniu się na ekranie pieczątki „wbijają się” po kolei.
+function initializeStamps() {
+  const book = document.querySelector("[data-stamps]");
+  if (!book) return;
+
+  const grids = [...book.querySelectorAll(".stamp-grid")];
+  const ordered = [...places].sort((first, second) => first.id - second.id);
+  const perLevel = Math.ceil(ordered.length / grids.length);
+
+  ordered.forEach((place, index) => {
+    const stamp = document.createElement("span");
+    stamp.className = place.type === "przelecz" ? "stamp stamp-pass" : "stamp";
+    // każda pieczątka odbita trochę krzywo, zawsze tak samo
+    const tilt = ((place.id * 47) % 23) - 11;
+    stamp.style.setProperty("--r", `${tilt}deg`);
+    stamp.style.setProperty("--delay", `${index * 24}ms`);
+    grids[Math.min(Math.floor(index / perLevel), grids.length - 1)].append(stamp);
+  });
+
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (reduceMotion || !("IntersectionObserver" in window)) {
+    book.classList.add("is-stamped");
+    return;
+  }
+
+  const observer = new IntersectionObserver(
+    (entries) => {
+      if (!entries.some((entry) => entry.isIntersecting)) return;
+      book.classList.add("is-stamped");
+      observer.disconnect();
+    },
+    { threshold: 0.45 },
+  );
+  observer.observe(book);
+}
+
 initializePagePosition();
 initializeInternalNavigation();
 updateProfileSummaries();
 initializeProfileFolders();
 initializeEntryPage();
 initializeTable();
+initializeStamps();
