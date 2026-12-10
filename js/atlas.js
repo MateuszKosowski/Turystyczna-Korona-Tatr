@@ -1,12 +1,12 @@
-// Makieta Tatr nad wykazem TKT (sekcja #postep).
-// Tabelę rysuje js/main.js; ten moduł łączy ją z makietą z js/atlas-scene.js.
-// Gdy WebGL lub three.js się nie wczytają, tabela działa jak wcześniej.
+// Makieta Tatr obok wykazu TKT (sekcja #postep).
+// Wykaz rysuje js/main.js; ten moduł łączy go z makietą z js/atlas-scene.js.
+// Gdy WebGL lub three.js się nie wczytają, wykaz działa sam.
 
 const data = window.TKT;
 const mapRoot = document.querySelector("[data-atlas]");
-const tableBody = document.querySelector("#summits-table-body");
+const list = document.querySelector("#summits-list");
 
-if (data && mapRoot && tableBody) {
+if (data && mapRoot && list) {
   const { places, completedPlaces } = data;
   const people = ["mateusz", "artur"];
   const firstNames = { mateusz: "Mateusz", artur: "Artur" };
@@ -35,8 +35,20 @@ if (data && mapRoot && tableBody) {
   let hoveredId = null;
   let visibleIds = null;
 
+  // Na komputerze wykaz przewija się we własnej kolumnie obok makiety.
+  function revealInList(id) {
+    const row = list.querySelector(`li[data-place-id="${id}"]`);
+    if (!row || list.scrollHeight <= list.clientHeight + 1) return;
+    const top = row.offsetTop - list.offsetTop;
+    if (top >= list.scrollTop + 40 && top + row.offsetHeight <= list.scrollTop + list.clientHeight) return;
+    list.scrollTo({
+      top: top - list.clientHeight / 2 + row.offsetHeight / 2,
+      behavior: reducedMotion ? "auto" : "smooth",
+    });
+  }
+
   function paintRows() {
-    tableBody.querySelectorAll("tr[data-place-id]").forEach((row) => {
+    list.querySelectorAll("li[data-place-id]").forEach((row) => {
       const id = Number(row.dataset.placeId);
       row.classList.toggle("is-selected", id === selectedId);
       row.classList.toggle("is-hovered", id === hoveredId);
@@ -46,8 +58,8 @@ if (data && mapRoot && tableBody) {
   // Nazwa miejsca w tabeli staje się przyciskiem „pokaż na makiecie”.
   function enhanceRows() {
     if (!atlas) return;
-    tableBody.querySelectorAll("tr[data-place-id] span.place-name").forEach((name) => {
-      const place = placeById.get(Number(name.closest("tr").dataset.placeId));
+    list.querySelectorAll("li[data-place-id] span.place-name").forEach((name) => {
+      const place = placeById.get(Number(name.closest("li").dataset.placeId));
       const button = document.createElement("button");
       button.type = "button";
       button.className = "place-name place-locate";
@@ -80,21 +92,21 @@ if (data && mapRoot && tableBody) {
     paintRows();
   }
 
-  tableBody.addEventListener("click", (event) => {
-    const row = event.target.closest("tr[data-place-id]");
+  list.addEventListener("click", (event) => {
+    const row = event.target.closest("li[data-place-id]");
     if (!row || !atlas) return;
     selectFromTable(Number(row.dataset.placeId));
   });
 
-  tableBody.addEventListener("mouseover", (event) => {
-    const row = event.target.closest("tr[data-place-id]");
+  list.addEventListener("mouseover", (event) => {
+    const row = event.target.closest("li[data-place-id]");
     const id = row ? Number(row.dataset.placeId) : null;
     if (id === hoveredId) return;
     hoveredId = id;
     atlas?.hover(id);
   });
 
-  tableBody.addEventListener("mouseleave", () => {
+  list.addEventListener("mouseleave", () => {
     hoveredId = null;
     atlas?.hover(null);
   });
@@ -125,6 +137,7 @@ if (data && mapRoot && tableBody) {
       onSelect: (id) => {
         selectedId = id;
         paintRows();
+        if (id != null) revealInList(id);
       },
       onHover: (id) => {
         hoveredId = id;
@@ -153,7 +166,7 @@ if (data && mapRoot && tableBody) {
   }
 
   if (!webglAvailable()) {
-    status.textContent = "Ta przeglądarka nie wyświetli makiety 3D. Wykaz poniżej działa normalnie.";
+    status.textContent = "Ta przeglądarka nie wyświetli makiety 3D. Wykaz obok działa normalnie.";
   } else {
     const observer = new IntersectionObserver(
       (entries) => {
@@ -161,7 +174,7 @@ if (data && mapRoot && tableBody) {
         observer.disconnect();
         loadAtlas().catch((error) => {
           console.error(error);
-          status.textContent = "Nie udało się wczytać makiety. Wykaz poniżej działa normalnie.";
+          status.textContent = "Nie udało się wczytać makiety. Wykaz obok działa normalnie.";
         });
       },
       { rootMargin: "600px 0px" },

@@ -652,19 +652,31 @@ export async function createAtlas({ container, places, whoReached, describe, onS
     target.addScaledVector(up, ((minY + maxY) / 2) * halfHeight);
   }
 
-  function homeView() {
-    const narrow = width / height < 0.9;
+  function framedView(azimuth, narrow) {
     const target = new THREE.Vector3(0, 1.8, 0);
-    const direction = viewDirection(HOME_AZIMUTH, 0.62);
-    // Na wąskim ekranie cała bryła byłaby maleńka — kadrujemy środek pasma.
+    const direction = viewDirection(azimuth, 0.62);
     // W pionie zostawiamy miejsce na legendę u góry i podpis u dołu.
     let distance = fitDistance(target, direction, 0.96, 0.8);
     for (let pass = 0; pass < 3; pass += 1) {
       centerOnModel(target, direction, distance);
       distance = fitDistance(target, direction, 0.96, 0.8);
     }
+    // Na wąskim ekranie cała bryła byłaby maleńka — kadrujemy środek pasma.
     if (narrow) distance = fitDistance(target, direction, 1.5);
-    return { target, position: target.clone().addScaledVector(direction, distance) };
+    return { target, position: target.clone().addScaledVector(direction, distance), distance };
+  }
+
+  // Kąt patrzenia dobrany do proporcji kadru: w wyższym kadrze pasmo
+  // ustawia się bardziej ukośnie i wypełnia go lepiej.
+  function homeView() {
+    const narrow = width / height < 0.9;
+    if (narrow) return framedView(HOME_AZIMUTH, true);
+    let best = null;
+    for (let azimuth = HOME_AZIMUTH; azimuth <= 0.95; azimuth += 0.1) {
+      const view = framedView(azimuth, false);
+      if (!best || view.distance < best.distance * 0.97) best = view;
+    }
+    return best;
   }
 
   // azymut 0 = patrzymy z północy (od Zakopanego) na południe

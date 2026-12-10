@@ -265,36 +265,38 @@
               Pełna lista według regulaminu PTT. Statusy uzupełnimy na podstawie Naszych wejść.
             </p>
           </div>
+        </div>
 
-          <div class="table-panel">
-            <div class="atlas-map" data-atlas>
-              <div class="atlas-canvas" data-atlas-canvas>
-                <p class="atlas-status" data-atlas-status>Wczytywanie makiety Tatr…</p>
-              </div>
-              <p class="wheel-hint" aria-hidden="true">Przytrzymaj Ctrl i przewiń, aby przybliżyć</p>
+        <div class="atlas-panel">
+          <div class="atlas-map" data-atlas>
+            <div class="atlas-canvas" data-atlas-canvas>
+              <p class="atlas-status" data-atlas-status>Wczytywanie makiety Tatr…</p>
+            </div>
+            <p class="wheel-hint" aria-hidden="true">Przytrzymaj Ctrl i przewiń, aby przybliżyć</p>
 
-              <div class="map-legend" aria-hidden="true">
-                <span><i class="mark mark--mateusz"></i> Mateusz</span>
-                <span><i class="mark mark--artur"></i> Artur</span>
-                <span><i class="dot"></i> jeszcze nie</span>
-              </div>
-
-              <div class="map-tools">
-                <button class="map-button" type="button" data-atlas-reset hidden>Cała makieta</button>
-                <button class="map-button" type="button" data-atlas-trails aria-pressed="true" hidden>
-                  <span class="trail-swatch" aria-hidden="true"></span>
-                  Szlaki
-                </button>
-              </div>
-
-              <p class="map-note">
-                Przewyższenie ×1,8. Teren: Terrain Tiles (SRTM, EU-DEM). Szczyty, szlaki i stawy:
-                © autorzy OpenStreetMap.
-                <span class="map-hint">Przeciągnij, aby obrócić. Kliknij flagę lub wiersz wykazu, aby przybliżyć.</span>
-              </p>
+            <div class="map-legend" aria-hidden="true">
+              <span><i class="mark mark--mateusz"></i> Mateusz</span>
+              <span><i class="mark mark--artur"></i> Artur</span>
+              <span><i class="dot"></i> jeszcze nie</span>
             </div>
 
-            <div class="table-toolbar">
+            <div class="map-tools">
+              <button class="map-button" type="button" data-atlas-reset hidden>Cała makieta</button>
+              <button class="map-button" type="button" data-atlas-trails aria-pressed="true" hidden>
+                <span class="trail-swatch" aria-hidden="true"></span>
+                Szlaki
+              </button>
+            </div>
+
+            <p class="map-note">
+              Przewyższenie ×1,8. Teren: Terrain Tiles (SRTM, EU-DEM). Szczyty, szlaki i stawy:
+              © autorzy OpenStreetMap.
+              <span class="map-hint">Przeciągnij, aby obrócić. Kliknij flagę lub miejsce z wykazu, aby przybliżyć.</span>
+            </p>
+          </div>
+
+          <div class="register">
+            <div class="register-tools">
               <div class="search-field">
                 <svg viewBox="0 0 20 20" aria-hidden="true">
                   <circle cx="8.5" cy="8.5" r="5.5"></circle>
@@ -320,61 +322,33 @@
                   Przełęcze <span>6</span>
                 </button>
               </div>
-            </div>
 
-            <div class="table-meta">
-              <p id="result-count" aria-live="polite">Wyświetlono 60 z 60 miejsc</p>
-              <div class="status-legend" role="group" aria-label="Legenda statusów">
-                <span><i class="legend-mark legend-done" aria-hidden="true">✓</i> Zdobyty</span>
-                <span><i class="legend-mark" aria-hidden="true">—</i> Brak wpisu</span>
+              <div class="register-meta-row">
+                <p id="result-count" aria-live="polite">Wyświetlono 60 z 60 miejsc</p>
+                <p class="register-people" aria-hidden="true">
+                  <span><i class="mark mark--mateusz"></i> M</span>
+                  <span><i class="mark mark--artur"></i> A</span>
+                </p>
               </div>
             </div>
 
-            <div class="table-wrap">
-              <table>
-                <caption class="sr-only">
-                  Wykaz 60 szczytów i przełęczy Turystycznej Korony Tatr wraz ze statusem
-                  Mateusza Kosowskiego i Artura Urbaniaka
-                </caption>
-                <thead>
-                  <tr>
-                    <th class="column-index" scope="col">Nr PTT</th>
-                    <th class="column-place" scope="col">Miejsce</th>
-                    <th class="column-type" scope="col">Rodzaj</th>
-                    <th class="column-country" scope="col">Kraj</th>
-                    <th class="column-height" scope="col">Wysokość</th>
-                    <th class="column-person" scope="col">
-                      <i class="mark mark--mateusz" aria-hidden="true"></i>
-                      <span class="person-full">Mateusz</span>
-                      <abbr class="person-short" title="Mateusz Kosowski">MK</abbr>
-                    </th>
-                    <th class="column-person" scope="col">
-                      <i class="mark mark--artur" aria-hidden="true"></i>
-                      <span class="person-full">Artur</span>
-                      <abbr class="person-short" title="Artur Urbaniak">AU</abbr>
-                    </th>
-                  </tr>
-                </thead>
-                <tbody id="summits-table-body"></tbody>
-              </table>
-              <noscript>
-                <p class="noscript-message">
-                  Włącz JavaScript, aby wyświetlić i filtrować wykaz. Pełna lista jest dostępna
-                  w <a href="https://www.ptt.org.pl/odznaka-turystyczna-korona-tatr/">regulaminie PTT</a>.
-                </p>
-              </noscript>
-            </div>
-
-            <div class="table-source">
-              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2v11m0 4v.01"></path></svg>
-              <p>
-                Nazwy, numeracja i wysokości pochodzą z
-                <a href="https://www.ptt.org.pl/odznaka-turystyczna-korona-tatr/" target="_blank" rel="noreferrer">
-                  regulaminu Polskiego Towarzystwa Tatrzańskiego
-                  <span class="sr-only">(otwiera się w nowej karcie)</span>
-                </a>.
+            <ol
+              class="register-list"
+              id="summits-list"
+              aria-label="Wykaz szczytów i przełęczy TKT od najwyższego, ze statusem Mateusza i Artura"
+            ></ol>
+            <noscript>
+              <p class="register-empty">
+                Włącz JavaScript, aby wyświetlić i filtrować wykaz. Pełna lista jest dostępna
+                w <a href="https://www.ptt.org.pl/odznaka-turystyczna-korona-tatr/">regulaminie PTT</a>.
               </p>
-            </div>
+            </noscript>
+
+            <p class="register-source">
+              Nazwy, numeracja i wysokości pochodzą z
+              <a href="https://www.ptt.org.pl/odznaka-turystyczna-korona-tatr/" target="_blank" rel="noreferrer">
+                regulaminu Polskiego Towarzystwa Tatrzańskiego<span class="sr-only"> (otwiera się w nowej karcie)</span></a>.
+            </p>
           </div>
         </div>
       </section>

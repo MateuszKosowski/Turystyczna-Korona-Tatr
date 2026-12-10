@@ -807,46 +807,51 @@ const normalizeText = (value) =>
     .replace(/[\u0300-\u036f]/g, "")
     .replace(/ł/g, "l");
 
-function createStatusMarkup(person, placeId) {
+function createStatusFlag(person, placeId) {
   const isCompleted = completedPlaces[person].has(placeId);
   const stateLabel = isCompleted ? "zdobyty" : "brak wpisu";
-  const symbol = isCompleted ? "✓" : "—";
+  const firstName = personNames[person].split(" ")[0];
 
   return `
-    <span class="status ${isCompleted ? "status--done" : "status--empty"}">
-      <span class="status-mark" aria-hidden="true">${symbol}</span>
+    <span class="status-flag" title="${firstName}: ${stateLabel}">
+      <i class="mark ${isCompleted ? `mark--${person}` : "mark--empty"}" aria-hidden="true"></i>
       <span class="sr-only">${personNames[person]}: ${stateLabel}</span>
     </span>
   `;
 }
 
-function createPlaceRow(place) {
-  const row = document.createElement("tr");
-  const typeLabel = place.type === "przelecz" ? "Przełęcz" : "Szczyt";
-  const typeClass = place.type === "przelecz" ? " type-badge--pass" : "";
-  row.dataset.placeId = place.id;
+function createPlaceItem(place) {
+  const item = document.createElement("li");
+  const typeLabel = place.type === "przelecz" ? "przełęcz" : "szczyt";
+  item.className = "register-item";
+  item.dataset.placeId = place.id;
 
-  row.innerHTML = `
-    <td class="column-index">${place.id}</td>
-    <th class="column-place" scope="row">
+  item.innerHTML = `
+    <span class="register-height">${place.height}<span class="sr-only"> m n.p.m.</span></span>
+    <span class="register-main">
       <span class="place-name">${place.name}</span>
-      <span class="place-mobile-meta">
-        <span>${String(place.id).padStart(2, "0")}</span>
-        <span>${typeLabel}</span>
-        <span>${place.country}</span>
-        <span>${place.height} m n.p.m.</span>
+      <span class="register-details">
+        <span>nr ${place.id}</span>
+        <span class="${place.type === "przelecz" ? "is-pass" : ""}">${typeLabel}</span>
+        <abbr title="${countryNames[place.country]}">${place.country}</abbr>
       </span>
-    </th>
-    <td class="column-type"><span class="type-badge${typeClass}">${typeLabel}</span></td>
-    <td class="column-country">
-      <abbr class="country-badge" title="${countryNames[place.country]}">${place.country}</abbr>
-    </td>
-    <td class="column-height">${place.height} <small>m n.p.m.</small></td>
-    <td class="column-person">${createStatusMarkup("mateusz", place.id)}</td>
-    <td class="column-person">${createStatusMarkup("artur", place.id)}</td>
+    </span>
+    <span class="register-status">
+      ${createStatusFlag("mateusz", place.id)}
+      ${createStatusFlag("artur", place.id)}
+    </span>
   `;
 
-  return row;
+  return item;
+}
+
+// Nagłówek pasa wysokości (co 100 m), jak poziomica na makiecie.
+function createHeightBand(band) {
+  const item = document.createElement("li");
+  item.className = "register-band";
+  item.setAttribute("aria-hidden", "true");
+  item.textContent = `${band} m`;
+  return item;
 }
 
 function updateProfileSummaries() {
@@ -1187,12 +1192,12 @@ function initializeEntryPage() {
 }
 
 function initializeTable() {
-  const tableBody = document.querySelector("#summits-table-body");
+  const list = document.querySelector("#summits-list");
   const searchInput = document.querySelector("#place-search");
   const filterButtons = [...document.querySelectorAll("[data-filter]")];
   const resultCount = document.querySelector("#result-count");
 
-  if (!tableBody || !searchInput || !resultCount) return;
+  if (!list || !searchInput || !resultCount) return;
 
   let activeFilter = "all";
 
@@ -1210,27 +1215,32 @@ function initializeTable() {
       .sort((firstPlace, secondPlace) => secondPlace.height - firstPlace.height || firstPlace.id - secondPlace.id);
 
     const fragment = document.createDocumentFragment();
-    filteredPlaces.forEach((place) => fragment.append(createPlaceRow(place)));
+    let currentBand = null;
+    filteredPlaces.forEach((place) => {
+      const band = Math.floor(place.height / 100) * 100;
+      if (band !== currentBand) {
+        currentBand = band;
+        fragment.append(createHeightBand(band));
+      }
+      fragment.append(createPlaceItem(place));
+    });
 
-    tableBody.replaceChildren(fragment);
+    list.replaceChildren(fragment);
 
     if (filteredPlaces.length === 0) {
-      const emptyRow = document.createElement("tr");
-      emptyRow.className = "no-results";
-      const emptyCell = document.createElement("td");
-      emptyCell.colSpan = 7;
+      const emptyItem = document.createElement("li");
+      emptyItem.className = "register-empty";
       const title = document.createElement("strong");
       title.textContent = "Nie znaleziono takiego miejsca";
       const hint = document.createElement("span");
       hint.textContent = "Zmień wpisaną nazwę lub wybierz inny filtr.";
-      emptyCell.append(title, hint);
-      emptyRow.append(emptyCell);
-      tableBody.append(emptyRow);
+      emptyItem.append(title, hint);
+      list.append(emptyItem);
     }
 
     resultCount.textContent = `Wyświetlono ${filteredPlaces.length} z ${places.length} miejsc`;
 
-    // Makieta (js/atlas.js) pokazuje te same miejsca co tabela.
+    // Makieta (js/atlas.js) pokazuje te same miejsca co wykaz.
     document.dispatchEvent(
       new CustomEvent("tkt:table-rendered", {
         detail: {
