@@ -1,6 +1,7 @@
 // Makieta Tatr w three.js.
-// Relief jest generowany z położenia i wysokości punktów TKT (plus kilku
-// najwyższych szczytów spoza listy), więc jest uproszczony — nie jest to DEM.
+// Rzeźba terenu: prawdziwy model wysokości (Terrain Tiles / SRTM, EU-DEM),
+// przycięty i zapisany w assets/terrain/ skryptem tools/build-terrain.py.
+// Położenie punktów TKT: OpenStreetMap.
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { CSS2DRenderer, CSS2DObject } from "three/addons/renderers/CSS2DRenderer.js";
@@ -9,6 +10,7 @@ import { CSS2DRenderer, CSS2DObject } from "three/addons/renderers/CSS2DRenderer
 // Geografia
 // ---------------------------------------------------------------------------
 
+const TERRAIN_URL = new URL("../assets/terrain/", import.meta.url);
 const BOUNDS = { west: 19.62, east: 20.27, south: 49.135, north: 49.305 };
 const KM_PER_DEG_LON = 72.75; // cos(49.2°) * 111.32
 const KM_PER_DEG_LAT = 111.2;
@@ -16,70 +18,38 @@ const LON_C = (BOUNDS.west + BOUNDS.east) / 2;
 const LAT_C = (BOUNDS.south + BOUNDS.north) / 2;
 const WIDTH = (BOUNDS.east - BOUNDS.west) * KM_PER_DEG_LON;
 const DEPTH = (BOUNDS.north - BOUNDS.south) * KM_PER_DEG_LAT;
-const EXAG = 2.2; // przewyższenie
-const BASE_M = 780; // dno kotlin
-const PLINTH_Y = 0.9; // spód makiety (jednostki sceny = km)
+const EXAG = 1.8; // przewyższenie
+const PLINTH_Y = 0.75; // spód makiety (jednostki sceny = km)
 
 const toX = (lon) => (lon - LON_C) * KM_PER_DEG_LON;
 const toZ = (lat) => -(lat - LAT_C) * KM_PER_DEG_LAT; // północ = -z
 const toY = (meters) => (meters / 1000) * EXAG;
 
-// Przybliżone współrzędne punktów TKT (id z wykazu PTT): [szer., dł.]
+// Współrzędne punktów TKT (id z wykazu PTT) z OpenStreetMap: [szer., dł.].
+// Wyjątek: Przełęcz pod Chłopkiem nie ma w OSM osobnego punktu —
+// stoi tuż przy szczycie Chłopek.
 const COORDS = {
-  1: [49.1794, 20.0881], 2: [49.1806, 20.0866], 3: [49.1622, 19.9998],
-  4: [49.1667, 20.1847], 5: [49.1744, 20.1545], 6: [49.1978, 20.1775],
-  7: [49.1717, 20.0587], 8: [49.1800, 20.1680], 9: [49.1660, 20.0303],
-  10: [49.1846, 20.0716], 11: [49.2195, 20.0095], 12: [49.2182, 20.0286],
-  13: [49.1830, 20.1455], 14: [49.2186, 20.0345], 15: [49.1870, 19.8420],
-  16: [49.2185, 20.0390], 17: [49.2190, 20.0410], 18: [49.2060, 20.2270],
-  19: [49.2205, 20.0220], 20: [49.2200, 20.0436], 21: [49.1880, 19.8000],
-  22: [49.1800, 19.7860], 23: [49.2005, 19.7155], 24: [49.1960, 19.8290],
-  25: [49.1985, 20.0441], 26: [49.2080, 19.7090], 27: [49.2040, 19.7330],
-  28: [49.1930, 19.8460], 29: [49.2246, 20.0144], 30: [49.2045, 19.7210],
-  31: [49.1835, 19.8600], 32: [49.2017, 19.7955], 33: [49.2045, 19.7470],
-  34: [49.2320, 19.9122], 35: [49.1490, 20.0290], 36: [49.2350, 19.9246],
-  37: [49.2306, 19.9000], 38: [49.2050, 19.7520], 39: [49.2120, 19.7080],
-  40: [49.1870, 19.7880], 41: [49.2075, 19.7630], 42: [49.2140, 19.6960],
-  43: [49.1880, 20.2320], 44: [49.1921, 20.0420], 45: [49.2283, 19.9939],
-  46: [49.2367, 19.9498], 47: [49.1990, 19.8130], 48: [49.2318, 19.9817],
-  49: [49.1530, 20.0820], 50: [49.2200, 19.6720], 51: [49.2508, 19.9338],
-  52: [49.2160, 19.7790], 53: [49.2275, 20.0475], 54: [49.2210, 19.8350],
-  55: [49.2280, 19.6560], 56: [49.2210, 19.8030], 57: [49.2290, 19.7800],
-  58: [49.2590, 20.0780], 59: [49.2720, 20.0230], 60: [49.2775, 19.9890],
+  1: [49.17932, 20.08846], 2: [49.17958, 20.08811], 3: [49.16283, 20.00005],
+  4: [49.16608, 20.18459], 5: [49.17528, 20.14546], 6: [49.19328, 20.18156],
+  7: [49.18237, 20.04825], 8: [49.18878, 20.18492], 9: [49.16693, 20.02953],
+  10: [49.18420, 20.06680], 11: [49.21942, 20.00931], 12: [49.21832, 20.02871],
+  13: [49.17695, 20.14477], 14: [49.21868, 20.02765], 15: [49.18862, 19.84259],
+  16: [49.22477, 20.03257], 17: [49.22570, 20.03273], 18: [49.21969, 20.20810],
+  19: [49.21892, 20.02004], 20: [49.22694, 20.03329], 21: [49.19325, 19.80128],
+  22: [49.17352, 19.74083], 23: [49.19806, 19.71035], 24: [49.19953, 19.81984],
+  25: [49.19729, 20.04011], 26: [49.20142, 19.70266], 27: [49.20012, 19.72298],
+  28: [49.19263, 19.84100], 29: [49.22518, 20.01458], 30: [49.19993, 19.72895],
+  31: [49.19401, 19.71047], 32: [49.19747, 19.79510], 33: [49.19712, 19.74812],
+  34: [49.23166, 19.90949], 35: [49.14964, 20.03906], 36: [49.23583, 19.91922],
+  37: [49.23101, 19.90341], 38: [49.20023, 19.75745], 39: [49.20758, 19.70701],
+  40: [49.18258, 19.74798], 41: [49.20757, 19.76313], 42: [49.21364, 19.68617],
+  43: [49.20493, 20.23710], 44: [49.19176, 20.04499], 45: [49.22824, 19.98792],
+  46: [49.23654, 19.93227], 47: [49.20566, 19.80759], 48: [49.23180, 19.98156],
+  49: [49.14991, 20.08998], 50: [49.22266, 19.68210], 51: [49.25095, 19.93410],
+  52: [49.21596, 19.75846], 53: [49.21647, 20.05752], 54: [49.21905, 19.83295],
+  55: [49.21113, 19.64215], 56: [49.21910, 19.80373], 57: [49.23664, 19.76664],
+  58: [49.25903, 20.07652], 59: [49.27166, 20.01630], 60: [49.27643, 19.98946],
 };
-
-// Najwyższe szczyty spoza listy TKT — bez nich Tatry Wysokie byłyby za niskie.
-const CONTEXT_PEAKS = {
-  gerlach: { at: [49.1640, 20.1338], height: 2655 },
-  lomnica: { at: [49.1950, 20.2130], height: 2634 },
-  lodowy: { at: [49.1990, 20.1700], height: 2627 },
-  kiezmarski: { at: [49.1985, 20.2210], height: 2556 },
-  wysoka: { at: [49.1754, 20.1076], height: 2547 },
-  mieguszowiecki: { at: [49.1867, 20.0610], height: 2438 },
-  kominiarski: { at: [49.2470, 19.8430], height: 1829 },
-};
-
-// Granie łączące punkty (uproszczony przebieg).
-const RIDGES = [
-  [55, 50, 42, 39, 26, 30, 27, 33, 38, 41],
-  [27, 23],
-  [41, 52, 57],
-  [41, 32, 47, 24, 37, 34, 36, 46, 48, 45, 11],
-  [47, 56],
-  [24, 54, "kominiarski"],
-  [24, 28, 15, 31],
-  [47, 21, 40, 22],
-  [46, 51],
-  [11, 19, 12, 14, 16, 17, 20, 53],
-  [19, 29],
-  [11, 25, 44, "mieguszowiecki", 10, 1],
-  [3, 9, 7, "mieguszowiecki"],
-  [9, 35],
-  [1, "wysoka", "gerlach", 5, 4],
-  [5, 13, 8, "lodowy", 6],
-  ["lodowy", "lomnica", "kiezmarski", 18],
-  ["lomnica", 43],
-];
 
 const REGION_LABELS = [
   { text: "Tatry Zachodnie", at: [49.2150, 19.7650] },
@@ -88,133 +58,43 @@ const REGION_LABELS = [
 ];
 
 // ---------------------------------------------------------------------------
-// Szum (deterministyczny, żeby makieta zawsze wyglądała tak samo)
-// ---------------------------------------------------------------------------
-
-function hash2(ix, iz) {
-  let h = (Math.imul(ix, 374761393) + Math.imul(iz, 668265263)) | 0;
-  h = Math.imul(h ^ (h >>> 13), 1274126177);
-  h ^= h >>> 16;
-  return (h >>> 0) / 4294967296;
-}
-
-function valueNoise(x, z) {
-  const ix = Math.floor(x);
-  const iz = Math.floor(z);
-  const fx = x - ix;
-  const fz = z - iz;
-  const ux = fx * fx * (3 - 2 * fx);
-  const uz = fz * fz * (3 - 2 * fz);
-  const a = hash2(ix, iz);
-  const b = hash2(ix + 1, iz);
-  const c = hash2(ix, iz + 1);
-  const d = hash2(ix + 1, iz + 1);
-  return (a + (b - a) * ux + (c - a) * uz + (a - b - c + d) * ux * uz) * 2 - 1;
-}
-
-function fbm(x, z, octaves = 5) {
-  let sum = 0;
-  let amp = 0.5;
-  let freq = 1;
-  for (let i = 0; i < octaves; i += 1) {
-    sum += amp * valueNoise(x * freq + i * 17.3, z * freq - i * 9.1);
-    freq *= 2.03;
-    amp *= 0.5;
-  }
-  return sum;
-}
-
-function ridged(x, z) {
-  let sum = 0;
-  let amp = 0.5;
-  let freq = 1;
-  for (let i = 0; i < 4; i += 1) {
-    sum += amp * (1 - Math.abs(valueNoise(x * freq + 41.7, z * freq + i * 3.3)));
-    freq *= 2.1;
-    amp *= 0.5;
-  }
-  return sum - 0.5;
-}
-
-// ---------------------------------------------------------------------------
 // Relief
 // ---------------------------------------------------------------------------
 
-function buildTerrainModel(places) {
-  const nodes = new Map();
-  places.forEach((place) => {
-    const at = COORDS[place.id];
-    if (!at) return;
-    nodes.set(place.id, {
-      x: toX(at[1]),
-      z: toZ(at[0]),
-      height: place.height,
-      isPass: place.type === "przelecz",
-    });
-  });
-  Object.entries(CONTEXT_PEAKS).forEach(([key, peak]) => {
-    nodes.set(key, { x: toX(peak.at[1]), z: toZ(peak.at[0]), height: peak.height, isPass: false });
-  });
+async function loadTerrain() {
+  const [meta, buffer] = await Promise.all([
+    fetch(new URL("tatry.json", TERRAIN_URL)).then((response) => {
+      if (!response.ok) throw new Error(`tatry.json: ${response.status}`);
+      return response.json();
+    }),
+    fetch(new URL("tatry.bin", TERRAIN_URL)).then((response) => {
+      if (!response.ok) throw new Error(`tatry.bin: ${response.status}`);
+      return response.arrayBuffer();
+    }),
+  ]);
+  const { cols, rows } = meta;
+  const view = new DataView(buffer);
+  const heights = new Float32Array(cols * rows);
+  for (let k = 0; k < heights.length; k += 1) heights[k] = view.getUint16(k * 2, true) / 10;
 
-  // Tatry Wysokie (granit) są strome, Zachodnie łagodniejsze.
-  const radiusAt = (x) => {
-    const t = THREE.MathUtils.smoothstep(x, toX(19.93), toX(20.03));
-    return THREE.MathUtils.lerp(2.35, 1.45, t);
-  };
+  // wysokość (m) w dowolnym punkcie sceny — interpolacja dwuliniowa
+  function heightAt(x, z) {
+    const gx = THREE.MathUtils.clamp(((x + WIDTH / 2) / WIDTH) * (cols - 1), 0, cols - 1.001);
+    const gz = THREE.MathUtils.clamp(((z + DEPTH / 2) / DEPTH) * (rows - 1), 0, rows - 1.001);
+    const i = Math.floor(gx);
+    const j = Math.floor(gz);
+    const fx = gx - i;
+    const fz = gz - j;
+    const k = j * cols + i;
+    return (
+      heights[k] * (1 - fx) * (1 - fz) +
+      heights[k + 1] * fx * (1 - fz) +
+      heights[k + cols] * (1 - fx) * fz +
+      heights[k + cols + 1] * fx * fz
+    );
+  }
 
-  const cones = [];
-  nodes.forEach((node, key) => {
-    if (node.isPass || key === 2) return; // obie Rysy to jeden wierzchołek
-    cones.push({ x: node.x, z: node.z, h: node.height, r: radiusAt(node.x) * (node.height < 1600 ? 0.62 : 1) });
-  });
-
-  const segments = [];
-  RIDGES.forEach((chain) => {
-    for (let i = 0; i < chain.length - 1; i += 1) {
-      const a = nodes.get(chain[i]);
-      const b = nodes.get(chain[i + 1]);
-      if (!a || !b) continue;
-      const length = Math.hypot(b.x - a.x, b.z - a.z);
-      const dip = a.isPass || b.isPass ? 0 : Math.min(260, 70 + length * 55);
-      segments.push({ ax: a.x, az: a.z, bx: b.x, bz: b.z, ha: a.height, hb: b.height, dip, len2: length * length });
-    }
-  });
-
-  return function heightAt(x, z) {
-    let h = BASE_M + 90 * fbm(x * 0.12, z * 0.12, 3);
-
-    // Zawirowanie współrzędnych: stoki przestają być idealnymi stożkami.
-    const wx = x + 0.9 * fbm(x * 0.35 + 5.2, z * 0.35, 3);
-    const wz = z + 0.9 * fbm(x * 0.35, z * 0.35 - 7.7, 3);
-
-    for (let i = 0; i < cones.length; i += 1) {
-      const c = cones[i];
-      const d = Math.hypot(wx - c.x, wz - c.z);
-      const v = BASE_M + (c.h - BASE_M) * Math.exp(-d / c.r);
-      if (v > h) h = v;
-    }
-
-    const r = radiusAt(x) * 1.05;
-    for (let i = 0; i < segments.length; i += 1) {
-      const s = segments[i];
-      const dx = s.bx - s.ax;
-      const dz = s.bz - s.az;
-      let t = ((wx - s.ax) * dx + (wz - s.az) * dz) / s.len2;
-      t = t < 0 ? 0 : t > 1 ? 1 : t;
-      const px = s.ax + dx * t;
-      const pz = s.az + dz * t;
-      const d = Math.hypot(wx - px, wz - pz);
-      const crest = s.ha + (s.hb - s.ha) * t - s.dip * 4 * t * (1 - t);
-      const v = BASE_M + (crest - BASE_M) * Math.exp(-d / r);
-      if (v > h) h = v;
-    }
-
-    const relief = THREE.MathUtils.clamp((h - BASE_M) / 1700, 0, 1);
-    const rocky = THREE.MathUtils.smoothstep(x, toX(19.95), toX(20.05));
-    h += fbm(x * 0.85, z * 0.85) * (40 + 150 * relief);
-    h += ridged(x * 2.4, z * 2.4) * relief * (60 + 140 * rocky);
-    return h;
-  };
+  return { cols, rows, heights, heightAt };
 }
 
 const TERRAIN_VERTEX_HEAD = /* glsl */ `
@@ -247,22 +127,19 @@ const TERRAIN_FRAGMENT_COLOR = /* glsl */ `
   diffuseColor.rgb = tint;
 `;
 
-function createTerrain(heightAt) {
-  const cols = 430;
-  const rows = Math.round(cols * (DEPTH / WIDTH));
-  const count = (cols + 1) * (rows + 1);
+function createTerrain({ cols: gridCols, rows: gridRows, heights }) {
+  const cols = gridCols - 1;
+  const rows = gridRows - 1;
+  const count = gridCols * gridRows;
   const positions = new Float32Array(count * 3);
-  const heights = new Float32Array(count);
 
   for (let j = 0; j <= rows; j += 1) {
     const z = -DEPTH / 2 + (j / rows) * DEPTH;
     for (let i = 0; i <= cols; i += 1) {
       const x = -WIDTH / 2 + (i / cols) * WIDTH;
       const k = j * (cols + 1) + i;
-      const h = heightAt(x, z);
-      heights[k] = h;
       positions[k * 3] = x;
-      positions[k * 3 + 1] = toY(h);
+      positions[k * 3 + 1] = toY(heights[k]);
       positions[k * 3 + 2] = z;
     }
   }
@@ -375,9 +252,10 @@ function flagTexture(colors) {
 const HOME_AZIMUTH = 0.55; // od północnego wschodu: długa bryła układa się po przekątnej kadru
 const easeInOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 
-export function createAtlas({ container, places, whoReached, describe, onSelect, onHover }) {
+export async function createAtlas({ container, places, whoReached, describe, onSelect, onHover }) {
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const heightAt = buildTerrainModel(places);
+  const terrainData = await loadTerrain();
+  const { heightAt } = terrainData;
 
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -404,7 +282,7 @@ export function createAtlas({ container, places, whoReached, describe, onSelect,
   sun.shadow.normalBias = 0.04;
   scene.add(sun);
 
-  const { mesh: terrain, plinth } = createTerrain(heightAt);
+  const { mesh: terrain, plinth } = createTerrain(terrainData);
   scene.add(terrain, plinth);
 
   const ground = new THREE.Mesh(
@@ -482,6 +360,7 @@ export function createAtlas({ container, places, whoReached, describe, onSelect,
   });
 
   // --- etykiety ---
+  const regionLabels = [];
   REGION_LABELS.forEach((label) => {
     const element = document.createElement("div");
     element.className = label.town ? "map-place map-place--town" : "map-place";
@@ -491,6 +370,7 @@ export function createAtlas({ container, places, whoReached, describe, onSelect,
     const z = toZ(label.at[0]);
     object.position.set(x, toY(heightAt(x, z)) + (label.town ? 0.25 : 1.4), z);
     scene.add(object);
+    regionLabels.push(object);
   });
 
   const makeLabel = () => {
@@ -794,6 +674,13 @@ export function createAtlas({ container, places, whoReached, describe, onSelect,
     controls.target.z = THREE.MathUtils.clamp(controls.target.z, -DEPTH / 2, DEPTH / 2);
 
     if (controls.update()) needsRender = true;
+
+    // nazwy regionów tylko w widoku ogólnym — z bliska wchodziłyby w teren
+    const showRegions = camera.position.distanceTo(controls.target) > 40;
+    if (regionLabels[0] && regionLabels[0].visible !== showRegions) {
+      regionLabels.forEach((object) => { object.visible = showRegions; });
+      needsRender = true;
+    }
 
     if (needsRender) {
       renderer.render(scene, camera);

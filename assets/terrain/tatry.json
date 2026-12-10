@@ -1,0 +1,15 @@
+{
+  "bounds": {
+    "west": 19.62,
+    "east": 20.27,
+    "south": 49.135,
+    "north": 49.305
+  },
+  "cols": 640,
+  "rows": 256,
+  "units": "decymetry, Uint16 LE, wiersze od północy",
+  "minMeters": 677.5,
+  "maxMeters": 2605.0,
+  "source": "Terrain Tiles (Mapzen, AWS Open Data): SRTM, EU-DEM i inne",
+  "zoom": 12
+}

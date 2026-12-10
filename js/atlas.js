@@ -192,8 +192,8 @@ if (data && list) {
     status.textContent = "Ta przeglądarka nie wyświetli makiety 3D. Wykaz obok działa normalnie.";
   } else {
     import("./atlas-scene.js")
-      .then(({ createAtlas }) => {
-        atlas = createAtlas({
+      .then(async ({ createAtlas }) => {
+        atlas = await createAtlas({
           container: canvasHost,
           places,
           whoReached,
