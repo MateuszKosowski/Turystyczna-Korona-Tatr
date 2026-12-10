@@ -14,8 +14,8 @@ import { LineMaterial } from "three/addons/lines/LineMaterial.js";
 // ---------------------------------------------------------------------------
 
 const TERRAIN_URL = new URL("../assets/terrain/", import.meta.url);
-const BOUNDS = { west: 19.62, east: 20.32, south: 49.07, north: 49.305 };
-const KM_PER_DEG_LON = 72.86; // cos(49.19°) * 111.32
+const BOUNDS = { west: 19.55, east: 20.36, south: 49.07, north: 49.335 };
+const KM_PER_DEG_LON = 72.77; // cos(49.2°) * 111.32
 const KM_PER_DEG_LAT = 111.2;
 const LON_C = (BOUNDS.west + BOUNDS.east) / 2;
 const LAT_C = (BOUNDS.south + BOUNDS.north) / 2;
@@ -589,7 +589,7 @@ export async function createAtlas({ container, places, whoReached, describe, onS
   controls.enableDamping = true;
   controls.dampingFactor = 0.08;
   controls.minDistance = 9;
-  controls.maxDistance = 120;
+  controls.maxDistance = 220;
   controls.minPolarAngle = 0.12;
   controls.maxPolarAngle = 1.3;
   controls.screenSpacePanning = false;
@@ -599,6 +599,8 @@ export async function createAtlas({ container, places, whoReached, describe, onS
   let height = 1;
   let needsRender = true;
   let tween = null;
+  // Dopóki nikt nie ruszył kamery, widok startowy podąża za rozmiarem kontenera.
+  let atHome = true;
 
   // Najmniejsza odległość, z której cała makieta mieści się w kadrze.
   const corners = [];
@@ -665,6 +667,8 @@ export async function createAtlas({ container, places, whoReached, describe, onS
   function flyToPin(id) {
     const pin = pins.get(id);
     if (!pin) return;
+    atHome = false;
+    resetButtonUpdate();
     const offset = camera.position.clone().sub(controls.target);
     const flat = Math.atan2(offset.x, -offset.z);
     const target = pin.anchor.clone();
@@ -684,6 +688,8 @@ export async function createAtlas({ container, places, whoReached, describe, onS
 
   controls.addEventListener("start", () => {
     tween = null;
+    atHome = false;
+    resetButtonUpdate();
   });
   controls.addEventListener("change", () => {
     needsRender = true;
@@ -799,15 +805,15 @@ export async function createAtlas({ container, places, whoReached, describe, onS
   let resetButton = null;
   function resetButtonUpdate() {
     if (!resetButton) return;
-    const home = homeView();
-    const away = camera.position.distanceTo(home.position) > 2 || controls.target.distanceTo(home.target) > 1;
-    resetButton.hidden = !away;
+    resetButton.hidden = atHome;
   }
 
   function reset() {
     const home = homeView();
     select(null, { fly: false });
     flyTo(home.target, home.position);
+    atHome = true;
+    resetButtonUpdate();
   }
 
   // --- rozmiar i pętla ---
@@ -822,6 +828,16 @@ export async function createAtlas({ container, places, whoReached, describe, onS
     camera.aspect = width / height;
     camera.updateProjectionMatrix();
     needsRender = true;
+
+    if (atHome && tween == null && camera.position.lengthSq() > 0) {
+      const home = homeView();
+      controls.target.copy(home.target);
+      camera.position.copy(home.position);
+    } else if (atHome && tween) {
+      const home = homeView();
+      tween.toTarget.copy(home.target);
+      tween.toPosition.copy(home.position);
+    }
   }
 
   const resizeObserver = new ResizeObserver(resize);

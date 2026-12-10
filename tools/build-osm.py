@@ -16,7 +16,7 @@ import time
 import urllib.parse
 import urllib.request
 
-BOUNDS = {"west": 19.62, "east": 20.32, "south": 49.07, "north": 49.305}
+BOUNDS = {"west": 19.55, "east": 20.36, "south": 49.07, "north": 49.335}
 BBOX = f'{BOUNDS["south"]},{BOUNDS["west"]},{BOUNDS["north"]},{BOUNDS["east"]}'
 SERVERS = [
     "https://overpass-api.de/api/interpreter",

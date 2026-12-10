@@ -18,9 +18,9 @@ import urllib.request
 import numpy as np
 from PIL import Image
 
-BOUNDS = {"west": 19.62, "east": 20.32, "south": 49.07, "north": 49.305}
+BOUNDS = {"west": 19.55, "east": 20.36, "south": 49.07, "north": 49.335}
 ZOOM = 12
-COLS = 680  # liczba punktów siatki wschód–zachód
+COLS = 760  # liczba punktów siatki wschód–zachód
 TILE_URL = "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png"
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
