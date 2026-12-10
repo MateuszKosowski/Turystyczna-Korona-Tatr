@@ -60,10 +60,22 @@ function initializeInternalNavigation() {
 
       event.preventDefault();
       removeLocationHash();
-      target.scrollIntoView({
-        behavior: prefersReducedMotion ? "auto" : "smooth",
-        block: "start",
-      });
+
+      // Główny element sekcji (data-nav-focus) staje na środku ekranu pod nagłówkiem;
+      // jeśli jest wyższy niż ekran, ustawia się tuż pod nagłówkiem.
+      const focus = target.querySelector("[data-nav-focus]");
+      const behavior = prefersReducedMotion ? "auto" : "smooth";
+      if (focus) {
+        const headerHeight = document.querySelector(".site-header")?.offsetHeight ?? 0;
+        const available = window.innerHeight - headerHeight;
+        const rect = focus.getBoundingClientRect();
+        const offset = rect.height <= available - 32
+          ? headerHeight + (available - rect.height) / 2
+          : headerHeight + 16;
+        window.scrollTo({ top: window.scrollY + rect.top - offset, behavior });
+      } else {
+        target.scrollIntoView({ behavior, block: "start" });
+      }
 
       if (link.classList.contains("skip-link")) {
         target.setAttribute("tabindex", "-1");
