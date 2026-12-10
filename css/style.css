@@ -3263,37 +3263,85 @@ body:has(.gallery-lightbox[open]) {
   width: calc(100% - 48px);
 }
 
+/* Okładka: twarda, ciemnozielona, wystaje spod kartek. */
 .project-book {
-  --paper: #121e1a;
-  --bronze: #c48a5c;
-  --silver: #b9c4bf;
-  --gold: var(--accent-light);
+  --paper: #e6dfcf;
+  --paper-edge: #cfc6b2;
+  --paper-texture: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .25 0 0 0 0 .15 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  /* atrament na papierze zamiast jasnych kolorów strony */
+  --text: #1d2722;
+  --text-soft: #36423c;
+  --muted: #6c6d63;
+  --line: rgba(70, 55, 35, 0.16);
+  --line-strong: rgba(70, 55, 35, 0.34);
+  --accent: #a3703a;
+  --accent-light: #8c5b27;
+  --bronze: #9c5c2c;
+  --silver: #5f6f6b;
+  --gold: #b07f26;
   position: relative;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  border: 1px solid var(--line);
-  border-radius: 10px 22px 22px 10px;
+  padding: 12px 16px 18px;
+  border-radius: 9px;
   background:
-    /* grzbiet: cień w zgięciu */
-    linear-gradient(90deg, transparent calc(50% - 46px), rgba(0, 0, 0, 0.34) 50%, transparent calc(50% + 46px)),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
-    var(--paper);
-  box-shadow: var(--shadow), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.2' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+    linear-gradient(160deg, #1f3129, #142019 60%, #101a15);
+  box-shadow:
+    0 50px 90px rgba(0, 0, 0, 0.5),
+    0 12px 28px rgba(0, 0, 0, 0.35),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.05),
+    inset 0 2px 0 rgba(255, 255, 255, 0.06);
+  color: var(--text);
 }
 
-/* przeszycie grzbietu */
+/* Zgięcie: ciemna szczelina między kartkami */
 .project-book::before {
   position: absolute;
-  top: 7%;
-  bottom: 7%;
+  z-index: 2;
+  top: 12px;
+  bottom: 18px;
   left: 50%;
-  border-left: 1px dashed rgba(239, 197, 143, 0.28);
+  width: 2px;
+  background: linear-gradient(rgba(40, 28, 12, 0.15), rgba(40, 28, 12, 0.45) 50%, rgba(40, 28, 12, 0.15));
   content: "";
+  transform: translateX(-1px);
 }
 
 .book-page {
+  position: relative;
   min-width: 0;
   padding: clamp(2rem, 4.5vw, 4rem);
+}
+
+/* Kartki: papier wygina się w stronę grzbietu (ciemnieje), zewnętrzny brzeg
+   łapie światło, a pod spodem widać stos kolejnych stron. */
+.book-page-text {
+  border-radius: 4px 0 0 4px;
+  background:
+    linear-gradient(90deg, rgba(255, 255, 255, 0.28), transparent 6%, transparent 78%, rgba(90, 65, 30, 0.12) 91%, rgba(55, 38, 15, 0.34) 100%),
+    var(--paper-texture),
+    var(--paper);
+  box-shadow:
+    -1px 2px 0 var(--paper-edge),
+    -2px 3px 0 #ddd5c2,
+    -3px 4px 0 var(--paper-edge),
+    -4px 5px 0 #d9d0bc,
+    -5px 6px 0 #bfb59f;
+}
+
+.book-page-stamps {
+  border-radius: 0 4px 4px 0;
+  background:
+    linear-gradient(270deg, rgba(255, 255, 255, 0.28), transparent 6%, transparent 78%, rgba(90, 65, 30, 0.12) 91%, rgba(55, 38, 15, 0.34) 100%),
+    var(--paper-texture),
+    var(--paper);
+  box-shadow:
+    1px 2px 0 var(--paper-edge),
+    2px 3px 0 #ddd5c2,
+    3px 4px 0 var(--paper-edge),
+    4px 5px 0 #d9d0bc,
+    5px 6px 0 #bfb59f;
 }
 
 .book-page-text {
@@ -3390,7 +3438,7 @@ body:has(.gallery-lightbox[open]) {
   inset: 2px;
   border: 2px solid var(--tone);
   border-radius: inherit;
-  box-shadow: inset 0 0 0 2px rgba(18, 30, 26, 0.9), inset 0 0 0 3px color-mix(in srgb, var(--tone) 55%, transparent);
+  box-shadow: inset 0 0 0 2px var(--paper), inset 0 0 0 3px color-mix(in srgb, var(--tone) 60%, transparent);
   content: "";
   opacity: 0;
   transform: rotate(var(--r, 0deg)) scale(1.45);
@@ -3400,7 +3448,7 @@ body:has(.gallery-lightbox[open]) {
 }
 
 .is-stamped .stamp::after {
-  opacity: 0.88;
+  opacity: 0.82;
   transform: rotate(var(--r, 0deg)) scale(1);
 }
 
@@ -3441,13 +3489,11 @@ body:has(.gallery-lightbox[open]) {
   }
 }
 
+/* Na wąskim ekranie książka leży „pionowo”: zgięcie poziome. */
 @media (max-width: 860px) {
   .project-book {
     grid-template-columns: minmax(0, 1fr);
-    border-radius: 22px 22px 10px 10px;
-    background:
-      linear-gradient(180deg, transparent calc(50% - 36px), rgba(0, 0, 0, 0.3) 50%, transparent calc(50% + 36px)),
-      var(--paper);
+    padding: 12px 12px 16px;
   }
 
   .project-book::before {
@@ -3456,11 +3502,27 @@ body:has(.gallery-lightbox[open]) {
 
   .book-page-text {
     padding-right: clamp(2rem, 4.5vw, 4rem);
+    border-radius: 4px 4px 0 0;
+    background:
+      linear-gradient(180deg, rgba(255, 255, 255, 0.28), transparent 5%, transparent 85%, rgba(55, 38, 15, 0.3) 100%),
+      var(--paper-texture),
+      var(--paper);
+    box-shadow: none;
   }
 
   .book-page-stamps {
     padding-left: clamp(2rem, 4.5vw, 4rem);
-    border-top: 1px dashed rgba(239, 197, 143, 0.28);
+    border-top: 2px solid rgba(40, 28, 12, 0.35);
+    border-radius: 0 0 4px 4px;
+    background:
+      linear-gradient(0deg, transparent 85%, rgba(55, 38, 15, 0.3) 100%),
+      var(--paper-texture),
+      var(--paper);
+    box-shadow:
+      0 2px 0 var(--paper-edge),
+      0 3px 0 #ddd5c2,
+      0 4px 0 var(--paper-edge),
+      0 5px 0 #bfb59f;
   }
 }
 
