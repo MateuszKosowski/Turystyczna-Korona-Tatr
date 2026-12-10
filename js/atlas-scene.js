@@ -363,31 +363,59 @@ function createTrails(osm, heightAt) {
 // Znaczniki
 // ---------------------------------------------------------------------------
 
-const TRAIL = { red: "#c3262f", blue: "#23569f" };
+// Kolory osób celowo spoza palety szlaków (czerwony, niebieski, zielony, żółty, czarny).
+const PERSON_COLORS = { mateusz: "#ef6c1a", artur: "#7b46d6" };
 
-function drawMark(ctx, x, y, w, h, color) {
-  ctx.fillStyle = "#ffffff";
-  ctx.fillRect(x, y, w, h);
-  ctx.fillStyle = color;
-  ctx.fillRect(x, y + h / 3, w, h / 3);
-  ctx.strokeStyle = "rgba(38, 42, 43, 0.55)";
-  ctx.lineWidth = 3;
-  ctx.strokeRect(x + 1.5, y + 1.5, w - 3, h - 3);
-}
+const FLAG_W = 0.6;
+const FLAG_H = 0.36;
+const FLAG_GAP = 0.05;
+// Wiatr z zachodu-północnego zachodu: flagi wieją w tę samą stronę i w widoku
+// startowym stoją do kamery szerokim bokiem.
+const WIND_ANGLE = -0.55;
 
-function flagTexture(colors) {
-  const markW = 96;
-  const markH = 64;
-  const gap = 10;
-  const canvas = document.createElement("canvas");
-  canvas.width = colors.length * markW + (colors.length - 1) * gap;
-  canvas.height = markH;
-  const ctx = canvas.getContext("2d");
-  colors.forEach((color, index) => drawMark(ctx, index * (markW + gap), 0, markW, markH, color));
-  const texture = new THREE.CanvasTexture(canvas);
-  texture.colorSpace = THREE.SRGBColorSpace;
-  texture.anisotropy = 4;
-  return { texture, aspect: canvas.width / canvas.height };
+const flagGeometry = new THREE.PlaneGeometry(FLAG_W, FLAG_H, 14, 3);
+flagGeometry.translate(FLAG_W / 2, -FLAG_H / 2, 0); // punkt zaczepienia: górny róg przy drzewcu
+
+const FLAG_VERTEX_HEAD = /* glsl */ `
+  uniform float uTime;
+  uniform float uPhase;
+  float flagWave(float x) {
+    return 0.6 * sin(x * 10.5 - uTime * 3.1 + uPhase) + 0.4 * sin(x * 4.8 - uTime * 1.9 + uPhase * 1.7);
+  }
+  float flagSlope(float x) {
+    return 0.6 * 10.5 * cos(x * 10.5 - uTime * 3.1 + uPhase) + 0.4 * 4.8 * cos(x * 4.8 - uTime * 1.9 + uPhase * 1.7);
+  }
+`;
+
+// Falowanie w shaderze: przy drzewcu płachta stoi, ku końcowi faluje mocniej.
+function createFlagMaterial(color, time) {
+  const material = new THREE.MeshStandardMaterial({
+    color,
+    emissive: new THREE.Color(color).multiplyScalar(0.22),
+    roughness: 0.85,
+    side: THREE.DoubleSide,
+    transparent: true,
+  });
+  material.userData.phase = Math.random() * Math.PI * 2;
+  material.onBeforeCompile = (shader) => {
+    shader.uniforms.uTime = time;
+    shader.uniforms.uPhase = { value: material.userData.phase };
+    shader.vertexShader = FLAG_VERTEX_HEAD + shader.vertexShader
+      .replace(
+        "#include <beginnormal_vertex>",
+        `#include <beginnormal_vertex>
+  float flagT = clamp(position.x / ${FLAG_W.toFixed(3)}, 0.0, 1.0);
+  objectNormal = normalize(vec3(-flagSlope(position.x) * 0.04 * flagT, 0.0, 1.0));`,
+      )
+      .replace(
+        "#include <begin_vertex>",
+        `#include <begin_vertex>
+  transformed.z += flagWave(position.x) * 0.04 * flagT;
+  transformed.y -= 0.025 * flagT * flagT;`,
+      );
+  };
+  material.customProgramCacheKey = () => "tkt-flag";
+  return material;
 }
 
 // ---------------------------------------------------------------------------
@@ -406,6 +434,8 @@ export async function createAtlas({ container, places, whoReached, describe, onS
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.autoUpdate = false; // cienie liczymy raz — poruszają się tylko flagi
+  renderer.shadowMap.needsUpdate = true;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   container.append(renderer.domElement);
 
@@ -443,11 +473,9 @@ export async function createAtlas({ container, places, whoReached, describe, onS
   scene.add(ground);
 
   // --- znaczniki ---
-  const flagCache = new Map();
-  const getFlag = (key, colors) => {
-    if (!flagCache.has(key)) flagCache.set(key, flagTexture(colors));
-    return flagCache.get(key);
-  };
+  const flagTime = { value: 0 };
+  const flagMeshes = [];
+  const windDirection = new THREE.Vector3(Math.cos(WIND_ANGLE), 0, -Math.sin(WIND_ANGLE));
 
   const poleGeometry = new THREE.CylinderGeometry(0.028, 0.028, 1, 6);
   poleGeometry.translate(0, 0.5, 0);
@@ -472,27 +500,31 @@ export async function createAtlas({ container, places, whoReached, describe, onS
     const pin = { id: place.id, group, reached, anchor: new THREE.Vector3(x, surface, z), baseScale: 1 };
 
     if (reached.length) {
-      const poleHeight = 1.0;
+      // jedna flaga na osobę, jedna pod drugą na wspólnym drzewcu
+      const poleHeight = 0.75 + reached.length * (FLAG_H + FLAG_GAP);
       const pole = new THREE.Mesh(poleGeometry, poleMaterial);
       pole.scale.y = poleHeight;
       pole.castShadow = true;
       group.add(pole);
 
-      const colors = reached.map((person) => (person === "mateusz" ? TRAIL.red : TRAIL.blue));
-      const { texture, aspect } = getFlag(reached.join("+"), colors);
-      const material = new THREE.SpriteMaterial({ map: texture, transparent: true, depthTest: true });
-      const sprite = new THREE.Sprite(material);
-      const flagH = 0.42;
-      sprite.center.set(0, 1);
-      sprite.scale.set(flagH * aspect, flagH, 1);
-      sprite.position.y = poleHeight;
-      group.add(sprite);
+      const flags = new THREE.Group();
+      flags.position.y = poleHeight;
+      flags.rotation.y = WIND_ANGLE;
+      group.add(flags);
 
-      pin.sprite = sprite;
-      sprite.userData.placeId = place.id;
-      pin.flagSize = sprite.scale.clone();
+      pin.flags = [];
+      reached.forEach((person, index) => {
+        const flag = new THREE.Mesh(flagGeometry, createFlagMaterial(PERSON_COLORS[person], flagTime));
+        flag.position.set(0.02, -index * (FLAG_H + FLAG_GAP), 0);
+        flag.userData.placeId = place.id;
+        flags.add(flag);
+        pin.flags.push(flag);
+        flagMeshes.push(flag);
+      });
+
+      pin.flagGroup = flags;
       pin.anchor.y = surface + poleHeight;
-      pin.pick = new THREE.Vector3(x, surface + poleHeight - flagH / 2, z);
+      pin.pick = new THREE.Vector3(x, surface + poleHeight - FLAG_H / 2, z).addScaledVector(windDirection, FLAG_W / 2);
     } else {
       const material = new THREE.MeshStandardMaterial({ color: "#363c3d", roughness: 0.6, transparent: true });
       const dot = new THREE.Mesh(dotGeometry, material);
@@ -667,11 +699,13 @@ export async function createAtlas({ container, places, whoReached, describe, onS
     pins.forEach((pin) => {
       const active = pin.id === selectedId || pin.id === hoveredId;
       const dimmed = visibleIds && !visibleIds.has(pin.id);
-      const scale = active ? 1.45 : 1;
-      if (pin.sprite) {
-        pin.sprite.scale.set(pin.flagSize.x * scale, pin.flagSize.y * scale, 1);
-        pin.sprite.material.opacity = dimmed ? 0.2 : 1;
-        pin.sprite.renderOrder = active ? 2 : 1;
+      const scale = active ? 1.35 : 1;
+      if (pin.flagGroup) {
+        pin.flagGroup.scale.setScalar(scale);
+        pin.flags.forEach((flag) => {
+          flag.material.opacity = dimmed ? 0.2 : 1;
+          flag.material.depthWrite = !dimmed;
+        });
       }
       if (pin.dot) {
         pin.dot.scale.setScalar(active ? 1.7 : 1);
@@ -712,10 +746,7 @@ export async function createAtlas({ container, places, whoReached, describe, onS
     // najpierw trafienie w samą flagę
     pointer.set(((clientX - rect.left) / rect.width) * 2 - 1, -((clientY - rect.top) / rect.height) * 2 + 1);
     raycaster.setFromCamera(pointer, camera);
-    const flags = [];
-    pins.forEach((pin) => {
-      if (pin.sprite && (!visibleIds || visibleIds.has(pin.id))) flags.push(pin.sprite);
-    });
+    const flags = flagMeshes.filter((flag) => !visibleIds || visibleIds.has(flag.userData.placeId));
     const hit = raycaster.intersectObjects(flags, false)[0];
     if (hit) return hit.object.userData.placeId;
 
@@ -809,6 +840,13 @@ export async function createAtlas({ container, places, whoReached, describe, onS
   }
   controls.update();
 
+  const waving = !reducedMotion;
+  let lastWave = 0;
+  let mapOnScreen = true;
+  new IntersectionObserver(([entry]) => {
+    mapOnScreen = entry.isIntersecting;
+  }).observe(container);
+
   function frame(now) {
     if (tween) {
       const t = Math.min(1, (now - tween.start) / tween.duration);
@@ -836,6 +874,13 @@ export async function createAtlas({ container, places, whoReached, describe, onS
     const showRegions = camera.position.distanceTo(controls.target) > 40;
     if (regionLabels[0] && regionLabels[0].visible !== showRegions) {
       regionLabels.forEach((object) => { object.visible = showRegions; });
+      needsRender = true;
+    }
+
+    // flagi falują tylko, gdy makietę widać; ok. 30 klatek na sekundę wystarcza
+    if (waving && mapOnScreen && flagMeshes.length && now - lastWave > 32) {
+      flagTime.value = now / 1000;
+      lastWave = now;
       needsRender = true;
     }
 

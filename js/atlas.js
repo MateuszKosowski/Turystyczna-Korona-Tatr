@@ -38,7 +38,7 @@ if (data && list) {
   function createMark(person, place) {
     const reached = completedPlaces[person].has(place.id);
     const entry = profileEntries[person]?.[place.id];
-    const color = person === "mateusz" ? "red" : "blue";
+    const color = person;
     const mark = document.createElement("i");
     mark.className = reached ? `mark mark--${color}` : "mark mark--empty";
     mark.setAttribute("aria-hidden", "true");
