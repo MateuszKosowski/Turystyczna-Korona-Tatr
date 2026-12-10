@@ -850,7 +850,7 @@ function createHeightBand(band) {
   const item = document.createElement("li");
   item.className = "register-band";
   item.setAttribute("aria-hidden", "true");
-  item.textContent = `${band} m`;
+  item.textContent = `${band} m n.p.m.`;
   return item;
 }
 

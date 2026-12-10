@@ -794,15 +794,6 @@ button {
   letter-spacing: 0.15em;
 }
 
-.participant-status {
-  padding: 0.35rem 0.62rem;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  color: var(--muted);
-  font-size: 0.67rem;
-  line-height: 1.2;
-}
-
 .participant-avatar {
   position: relative;
   z-index: 1;
@@ -2349,11 +2340,6 @@ body:has(.gallery-lightbox[open]) {
     font-size: clamp(2.15rem, 11vw, 3rem);
   }
 
-  .participant-status {
-    max-width: 130px;
-    text-align: center;
-  }
-
   .filter-group {
     width: 100%;
   }
@@ -2594,8 +2580,13 @@ body:has(.gallery-lightbox[open]) {
 /* Sekcja to sam panel: po kliknięciu „Wykaz” mieści się w całości na ekranie
    (html ma scroll-padding-top = nagłówek + 24px). */
 .progress-section {
-  --panel-gap: 1.5rem;
+  --panel-gap: clamp(2.5rem, 4vw, 3.5rem);
   padding-top: var(--panel-gap);
+}
+
+/* Odstęp nad linią między sekcjami taki sam jak pod nią. */
+.participants-section {
+  padding-bottom: clamp(2.5rem, 4vw, 3.5rem);
 }
 
 .atlas-panel {
@@ -2689,9 +2680,9 @@ body:has(.gallery-lightbox[open]) {
   left: 1.35rem;
   display: flex;
   flex-wrap: wrap;
-  gap: 0.35rem 1.1rem;
+  gap: 0.4rem 1.3rem;
   color: var(--text-soft);
-  font-size: 0.78rem;
+  font-size: 0.88rem;
   text-shadow: 0 0 3px #09110f, 0 0 6px #09110f, 0 0 10px #09110f;
   pointer-events: none;
 }
@@ -3164,7 +3155,7 @@ body:has(.gallery-lightbox[open]) {
   .map-legend {
     top: 0.8rem;
     left: 0.9rem;
-    font-size: 0.72rem;
+    font-size: 0.8rem;
   }
 
   .map-tools {
