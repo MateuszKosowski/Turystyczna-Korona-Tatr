@@ -824,11 +824,12 @@ function createPlaceRow(place) {
   const row = document.createElement("tr");
   const typeLabel = place.type === "przelecz" ? "Przełęcz" : "Szczyt";
   const typeClass = place.type === "przelecz" ? " type-badge--pass" : "";
+  row.dataset.placeId = place.id;
 
   row.innerHTML = `
     <td class="column-index">${place.id}</td>
     <th class="column-place" scope="row">
-      ${place.name}
+      <span class="place-name">${place.name}</span>
       <span class="place-mobile-meta">
         <span>${String(place.id).padStart(2, "0")}</span>
         <span>${typeLabel}</span>
@@ -1228,6 +1229,16 @@ function initializeTable() {
     }
 
     resultCount.textContent = `Wyświetlono ${filteredPlaces.length} z ${places.length} miejsc`;
+
+    // Makieta (js/atlas.js) pokazuje te same miejsca co tabela.
+    document.dispatchEvent(
+      new CustomEvent("tkt:table-rendered", {
+        detail: {
+          ids: filteredPlaces.map((place) => place.id),
+          filtered: filteredPlaces.length !== places.length,
+        },
+      }),
+    );
   }
 
   filterButtons.forEach((button) => {

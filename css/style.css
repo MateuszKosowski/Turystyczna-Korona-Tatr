@@ -2981,3 +2981,319 @@ body:has(.gallery-lightbox[open]) {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ===== Makieta Tatr nad wykazem (js/atlas.js, js/atlas-scene.js) ===== */
+
+.atlas-map {
+  --mateusz: #ef6c1a;
+  --artur: #7b46d6;
+  position: relative;
+  height: clamp(420px, 66vh, 660px);
+  border-bottom: 1px solid var(--line);
+  background:
+    radial-gradient(ellipse 62% 58% at 50% 56%, rgba(121, 177, 139, 0.09), transparent 72%),
+    rgba(5, 12, 10, 0.55);
+  overflow: hidden;
+}
+
+.atlas-canvas {
+  position: absolute;
+  inset: 0;
+}
+
+.atlas-canvas canvas {
+  display: block;
+  touch-action: none;
+  cursor: grab;
+}
+
+.atlas-canvas canvas:active {
+  cursor: grabbing;
+}
+
+.atlas-canvas.is-pointing canvas {
+  cursor: pointer;
+}
+
+.atlas-status {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  padding: 2rem;
+  color: var(--muted);
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+.wheel-hint {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  margin: 0;
+  padding: 0.55rem 0.9rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-small);
+  background: rgba(9, 17, 15, 0.9);
+  color: var(--text);
+  font-size: 0.85rem;
+  opacity: 0;
+  transform: translate(-50%, -50%);
+  transition: opacity 200ms ease;
+  pointer-events: none;
+}
+
+.atlas-canvas.show-wheel-hint ~ .wheel-hint {
+  opacity: 1;
+}
+
+.map-legend {
+  position: absolute;
+  top: 1.15rem;
+  left: 1.35rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1.1rem;
+  color: var(--text-soft);
+  font-size: 0.78rem;
+  text-shadow: 0 0 3px #09110f, 0 0 6px #09110f, 0 0 10px #09110f;
+  pointer-events: none;
+}
+
+.map-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+/* Mała flaga na drzewcu — ta sama, która stoi na makiecie. */
+.mark {
+  --c: var(--text-soft);
+  --pole: var(--text-soft);
+  display: inline-block;
+  flex: none;
+  width: 1.05em;
+  height: 0.95em;
+  background:
+    linear-gradient(var(--pole), var(--pole)) 0 0 / 1.5px 100% no-repeat,
+    linear-gradient(var(--c), var(--c)) 1.5px 0 / calc(100% - 1.5px) 60% no-repeat;
+  vertical-align: -0.12em;
+}
+
+.mark--mateusz {
+  --c: #ef6c1a;
+}
+
+.mark--artur {
+  --c: #7b46d6;
+}
+
+.dot {
+  display: inline-block;
+  width: 0.5em;
+  height: 0.5em;
+  border-radius: 50%;
+  background: var(--muted);
+}
+
+th.column-person .mark {
+  margin-right: 0.35rem;
+  font-size: 0.85rem;
+}
+
+.map-tools {
+  position: absolute;
+  top: 0.85rem;
+  right: 1rem;
+  display: flex;
+  gap: 0.4rem;
+}
+
+.map-button {
+  display: inline-flex;
+  min-height: 36px;
+  align-items: center;
+  padding: 0.4rem 0.8rem;
+  gap: 0.45rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 9px;
+  background: rgba(9, 17, 15, 0.82);
+  color: var(--text-soft);
+  cursor: pointer;
+  font-size: 0.75rem;
+  font-weight: 600;
+  transition: border-color 160ms ease, color 160ms ease;
+}
+
+.map-button:hover {
+  border-color: rgba(239, 197, 143, 0.5);
+  color: var(--text);
+}
+
+.map-button:focus-visible {
+  outline: 3px solid var(--accent-light);
+  outline-offset: 2px;
+}
+
+.map-button[hidden] {
+  display: none;
+}
+
+/* próbka: cztery barwy szlaków; przygaszona, gdy szlaki są ukryte */
+.trail-swatch {
+  width: 1.1rem;
+  height: 0.5rem;
+  border-radius: 1px;
+  background: linear-gradient(90deg, #c8463f 0 25%, #3a6bb0 25% 50%, #3b8a50 50% 75%, #d9ae2c 75%);
+}
+
+.map-button[aria-pressed="false"] .trail-swatch {
+  opacity: 0.25;
+}
+
+.map-note {
+  position: absolute;
+  bottom: 0.85rem;
+  left: 1rem;
+  max-width: calc(100% - 2rem);
+  margin: 0;
+  padding: 0.4rem 0.65rem;
+  border-radius: 8px;
+  background: rgba(9, 17, 15, 0.78);
+  color: var(--muted);
+  font-size: 0.7rem;
+  line-height: 1.5;
+  pointer-events: none;
+}
+
+.map-hint {
+  display: block;
+  color: var(--text-soft);
+}
+
+/* Etykiety nad makietą (CSS2DRenderer); sama makieta jest jasna jak gips. */
+.map-label {
+  padding: 0.35rem 0.6rem 0.4rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: rgba(9, 17, 15, 0.92);
+  color: var(--text);
+  font-size: 0.75rem;
+  line-height: 1.3;
+  white-space: nowrap;
+  transform: translateY(-1.1rem);
+  pointer-events: none;
+}
+
+.map-label strong {
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 650;
+}
+
+.map-label span {
+  color: var(--text-soft);
+}
+
+.map-place {
+  color: #3d4642;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 0.9rem;
+  font-style: italic;
+  letter-spacing: 0.03em;
+  text-shadow: 0 0 3px #e9ebe6, 0 0 3px #e9ebe6, 0 0 6px #e9ebe6;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.map-place--town {
+  color: #262a2b;
+  font-family: inherit;
+  font-size: 0.75rem;
+  font-style: normal;
+  font-weight: 650;
+  letter-spacing: 0.01em;
+}
+
+/* Wiersze wykazu połączone z makietą */
+.place-locate {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  text-align: left;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 0.2em;
+  transition: text-decoration-color 160ms ease;
+}
+
+.place-locate:focus-visible {
+  border-radius: 4px;
+  outline: 3px solid var(--accent-light);
+  outline-offset: 3px;
+}
+
+tbody tr[data-place-id]:has(.place-locate) {
+  cursor: pointer;
+}
+
+tbody tr.is-hovered .place-locate,
+.place-locate:hover {
+  text-decoration-color: var(--accent);
+}
+
+tbody tr.is-hovered {
+  background: rgba(255, 255, 255, 0.035);
+}
+
+tbody tr.is-selected {
+  background: rgba(211, 163, 107, 0.09);
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+
+@media (max-width: 760px) {
+  .atlas-map {
+    height: clamp(340px, 58vh, 460px);
+  }
+
+  .map-legend {
+    top: 0.8rem;
+    left: 0.9rem;
+    font-size: 0.72rem;
+  }
+
+  .map-tools {
+    top: auto;
+    right: 0.7rem;
+    bottom: 0.7rem;
+    flex-direction: column;
+    align-items: flex-end;
+  }
+
+  .map-note {
+    bottom: 0.7rem;
+    left: 0.7rem;
+    max-width: calc(100% - 9rem);
+    font-size: 0.62rem;
+    line-height: 1.4;
+  }
+
+  .map-hint {
+    display: none;
+  }
+
+  th.column-person .mark {
+    display: block;
+    margin: 0 auto 0.25rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .map-place--minor {
+    display: none;
+  }
+}

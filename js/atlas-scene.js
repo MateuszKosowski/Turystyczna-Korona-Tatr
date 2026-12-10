@@ -609,7 +609,7 @@ export async function createAtlas({ container, places, whoReached, describe, onS
   })));
   const probe = new THREE.PerspectiveCamera();
 
-  function fitDistance(target, direction, margin) {
+  function fitDistance(target, direction, marginX, marginY = marginX) {
     probe.copy(camera);
     let low = 10;
     let high = 200;
@@ -620,7 +620,7 @@ export async function createAtlas({ container, places, whoReached, describe, onS
       probe.updateMatrixWorld();
       const fits = corners.every((corner) => {
         const p = corner.clone().project(probe);
-        return Math.abs(p.x) <= margin && Math.abs(p.y) <= margin;
+        return Math.abs(p.x) <= marginX && Math.abs(p.y) <= marginY;
       });
       if (fits) high = mid;
       else low = mid;
@@ -628,12 +628,42 @@ export async function createAtlas({ container, places, whoReached, describe, onS
     return high;
   }
 
+  // Przesuwa cel kamery tak, by rzut całej bryły wypadł na środku kadru.
+  function centerOnModel(target, direction, distance) {
+    probe.copy(camera);
+    probe.position.copy(target).addScaledVector(direction, distance);
+    probe.lookAt(target);
+    probe.updateMatrixWorld();
+    let minX = Infinity;
+    let maxX = -Infinity;
+    let minY = Infinity;
+    let maxY = -Infinity;
+    corners.forEach((corner) => {
+      const p = corner.clone().project(probe);
+      minX = Math.min(minX, p.x);
+      maxX = Math.max(maxX, p.x);
+      minY = Math.min(minY, p.y);
+      maxY = Math.max(maxY, p.y);
+    });
+    const halfHeight = distance * Math.tan(THREE.MathUtils.degToRad(probe.fov / 2));
+    const right = new THREE.Vector3().setFromMatrixColumn(probe.matrixWorld, 0);
+    const up = new THREE.Vector3().setFromMatrixColumn(probe.matrixWorld, 1);
+    target.addScaledVector(right, ((minX + maxX) / 2) * halfHeight * probe.aspect);
+    target.addScaledVector(up, ((minY + maxY) / 2) * halfHeight);
+  }
+
   function homeView() {
     const narrow = width / height < 0.9;
-    const target = new THREE.Vector3(0.5, 1.8, 0.6);
+    const target = new THREE.Vector3(0, 1.8, 0);
     const direction = viewDirection(HOME_AZIMUTH, 0.62);
     // Na wąskim ekranie cała bryła byłaby maleńka — kadrujemy środek pasma.
-    const distance = fitDistance(target, direction, narrow ? 1.5 : 0.97);
+    // W pionie zostawiamy miejsce na legendę u góry i podpis u dołu.
+    let distance = fitDistance(target, direction, 0.96, 0.8);
+    for (let pass = 0; pass < 3; pass += 1) {
+      centerOnModel(target, direction, distance);
+      distance = fitDistance(target, direction, 0.96, 0.8);
+    }
+    if (narrow) distance = fitDistance(target, direction, 1.5);
     return { target, position: target.clone().addScaledVector(direction, distance) };
   }
 
