@@ -5,6 +5,9 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { CSS2DRenderer, CSS2DObject } from "three/addons/renderers/CSS2DRenderer.js";
+import { LineSegments2 } from "three/addons/lines/LineSegments2.js";
+import { LineSegmentsGeometry } from "three/addons/lines/LineSegmentsGeometry.js";
+import { LineMaterial } from "three/addons/lines/LineMaterial.js";
 
 // ---------------------------------------------------------------------------
 // Geografia
@@ -99,10 +102,13 @@ async function loadTerrain() {
 
 const TERRAIN_VERTEX_HEAD = /* glsl */ `
   varying float vAlt;
+  varying vec2 vMapUv;
 `;
 
 const TERRAIN_FRAGMENT_HEAD = /* glsl */ `
   varying float vAlt;
+  varying vec2 vMapUv;
+  uniform sampler2D uWater;
   uniform vec3 uForest;
   uniform vec3 uAlpine;
   uniform vec3 uRock;
@@ -124,10 +130,12 @@ const TERRAIN_FRAGMENT_COLOR = /* glsl */ `
   float minor = contourLine(altM / 100.0, 0.7);
   float major = contourLine(altM / 500.0, 1.2);
   tint = mix(tint, uContour, max(minor * 0.3, major * 0.62));
+  vec4 water = texture2D(uWater, vMapUv);
+  tint = mix(tint, water.rgb, water.a);
   diffuseColor.rgb = tint;
 `;
 
-function createTerrain({ cols: gridCols, rows: gridRows, heights }) {
+function createTerrain({ cols: gridCols, rows: gridRows, heights }, waterTexture) {
   const cols = gridCols - 1;
   const rows = gridRows - 1;
   const count = gridCols * gridRows;
@@ -166,9 +174,12 @@ function createTerrain({ cols: gridCols, rows: gridRows, heights }) {
     shader.uniforms.uAlpine = { value: new THREE.Color("#d9ddd2") };
     shader.uniforms.uRock = { value: new THREE.Color("#ecedea") };
     shader.uniforms.uContour = { value: new THREE.Color("#94643f") };
+    shader.uniforms.uWater = { value: waterTexture };
     shader.vertexShader = TERRAIN_VERTEX_HEAD + shader.vertexShader.replace(
       "#include <begin_vertex>",
-      "#include <begin_vertex>\n  vAlt = position.y;",
+      `#include <begin_vertex>
+  vAlt = position.y;
+  vMapUv = vec2((position.x + ${(WIDTH / 2).toFixed(4)}) / ${WIDTH.toFixed(4)}, (position.z + ${(DEPTH / 2).toFixed(4)}) / ${DEPTH.toFixed(4)});`,
     );
     shader.fragmentShader = TERRAIN_FRAGMENT_HEAD + shader.fragmentShader.replace(
       "#include <color_fragment>",
@@ -215,6 +226,137 @@ function createPlinth(positions, cols, rows) {
 }
 
 // ---------------------------------------------------------------------------
+// Szlaki i stawy (OpenStreetMap)
+// ---------------------------------------------------------------------------
+
+async function loadOsm() {
+  try {
+    const response = await fetch(new URL("osm.json", TERRAIN_URL));
+    if (!response.ok) throw new Error(`osm.json: ${response.status}`);
+    return await response.json();
+  } catch (error) {
+    console.warn("Brak danych szlaków i stawów:", error);
+    return null;
+  }
+}
+
+// [x, y] ze spakowanych liczb całkowitych do współrzędnych sceny
+function unpack(packed, osm) {
+  const points = [];
+  for (let k = 0; k < packed.length; k += 2) {
+    const lon = osm.bounds.west + packed[k] / osm.scale;
+    const lat = osm.bounds.south + packed[k + 1] / osm.scale;
+    points.push([toX(lon), toZ(lat)]);
+  }
+  return points;
+}
+
+// Stawy malujemy na teksturze nakładanej na teren — leżą idealnie na powierzchni.
+function createWaterTexture(osm) {
+  const canvas = document.createElement("canvas");
+  canvas.width = 2048;
+  canvas.height = Math.round(2048 * (DEPTH / WIDTH));
+  const ctx = canvas.getContext("2d");
+  if (osm) {
+    const sx = canvas.width / WIDTH;
+    const sz = canvas.height / DEPTH;
+    ctx.fillStyle = "#8db0c2";
+    ctx.strokeStyle = "#5b88a1";
+    ctx.lineWidth = 1.2;
+    ctx.lineJoin = "round";
+    osm.lakes.forEach((lake) => {
+      const points = unpack(lake.p, osm);
+      ctx.beginPath();
+      points.forEach(([x, z], index) => {
+        const px = (x + WIDTH / 2) * sx;
+        const pz = (z + DEPTH / 2) * sz;
+        if (index === 0) ctx.moveTo(px, pz);
+        else ctx.lineTo(px, pz);
+      });
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    });
+  }
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.flipY = false;
+  texture.anisotropy = 8;
+  return texture;
+}
+
+// Kolory szlaków lekko przygaszone, żeby nie konkurowały z flagami.
+const TRAIL_LINE_COLORS = {
+  red: "#c8463f",
+  blue: "#3a6bb0",
+  green: "#3b8a50",
+  yellow: "#d9ae2c",
+  black: "#2c3132",
+};
+
+function createTrails(osm, heightAt) {
+  const group = new THREE.Group();
+  const materials = [];
+  if (!osm) return { group, materials };
+
+  const step = 0.06; // km — linia idzie po terenie, a nie na skróty nad doliną
+  const lift = 0.02;
+  const byColor = new Map();
+
+  osm.trails.forEach((trail) => {
+    const points = unpack(trail.p, osm);
+    const segments = byColor.get(trail.c) ?? [];
+    for (let k = 0; k < points.length - 1; k += 1) {
+      const [x1, z1] = points[k];
+      const [x2, z2] = points[k + 1];
+      const parts = Math.max(1, Math.ceil(Math.hypot(x2 - x1, z2 - z1) / step));
+      let px = x1;
+      let pz = z1;
+      let py = toY(heightAt(px, pz)) + lift;
+      for (let n = 1; n <= parts; n += 1) {
+        const t = n / parts;
+        const x = x1 + (x2 - x1) * t;
+        const z = z1 + (z2 - z1) * t;
+        const y = toY(heightAt(x, z)) + lift;
+        segments.push(px, py, pz, x, y, z);
+        px = x;
+        py = y;
+        pz = z;
+      }
+    }
+    byColor.set(trail.c, segments);
+  });
+
+  const makeLines = (positions, color, width, order) => {
+    const geometry = new LineSegmentsGeometry();
+    geometry.setPositions(positions);
+    const material = new LineMaterial({
+      color,
+      linewidth: width,
+      worldUnits: false,
+      polygonOffset: true,
+      polygonOffsetFactor: -2,
+      polygonOffsetUnits: -2,
+    });
+    material.userData.baseWidth = width;
+    materials.push(material);
+    const lines = new LineSegments2(geometry, material);
+    lines.renderOrder = order;
+    return lines;
+  };
+
+  // biała obwódka pod wszystkimi szlakami, potem kolory (czarny na spodzie)
+  const all = [].concat(...byColor.values());
+  group.add(makeLines(all, "#f6f6f1", 3.2, 1));
+  ["black", "yellow", "green", "blue", "red"].forEach((color, index) => {
+    const segments = byColor.get(color);
+    if (segments?.length) group.add(makeLines(segments, TRAIL_LINE_COLORS[color], 1.7, 2 + index));
+  });
+
+  return { group, materials };
+}
+
+// ---------------------------------------------------------------------------
 // Znaczniki
 // ---------------------------------------------------------------------------
 
@@ -254,7 +396,7 @@ const easeInOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) 
 
 export async function createAtlas({ container, places, whoReached, describe, onSelect, onHover }) {
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const terrainData = await loadTerrain();
+  const [terrainData, osm] = await Promise.all([loadTerrain(), loadOsm()]);
   const { heightAt } = terrainData;
 
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
@@ -282,8 +424,11 @@ export async function createAtlas({ container, places, whoReached, describe, onS
   sun.shadow.normalBias = 0.04;
   scene.add(sun);
 
-  const { mesh: terrain, plinth } = createTerrain(terrainData);
+  const { mesh: terrain, plinth } = createTerrain(terrainData, createWaterTexture(osm));
   scene.add(terrain, plinth);
+
+  const trails = createTrails(osm, heightAt);
+  scene.add(trails.group);
 
   const ground = new THREE.Mesh(
     new THREE.PlaneGeometry(400, 400),
@@ -638,6 +783,7 @@ export async function createAtlas({ container, places, whoReached, describe, onS
     renderer.domElement.style.width = `${width}px`;
     renderer.domElement.style.height = `${height}px`;
     labelRenderer.setSize(width, height);
+    trails.materials.forEach((material) => material.resolution.set(width, height));
     camera.aspect = width / height;
     camera.updateProjectionMatrix();
     needsRender = true;
@@ -675,6 +821,13 @@ export async function createAtlas({ container, places, whoReached, describe, onS
 
     if (controls.update()) needsRender = true;
 
+    // w widoku ogólnym szlaki cieńsze, z bliska grubsze
+    const zoom = THREE.MathUtils.clamp((70 - camera.position.distanceTo(controls.target)) / 45, 0, 1);
+    const widthScale = 0.6 + zoom * 0.65;
+    trails.materials.forEach((material) => {
+      material.linewidth = material.userData.baseWidth * widthScale;
+    });
+
     // nazwy regionów tylko w widoku ogólnym — z bliska wchodziłyby w teren
     const showRegions = camera.position.distanceTo(controls.target) > 40;
     if (regionLabels[0] && regionLabels[0].visible !== showRegions) {
@@ -696,6 +849,11 @@ export async function createAtlas({ container, places, whoReached, describe, onS
     hover,
     setVisible,
     reset,
+    hasTrails: trails.materials.length > 0,
+    setTrailsVisible(visible) {
+      trails.group.visible = visible;
+      needsRender = true;
+    },
     bindResetButton(button) {
       resetButton = button;
       button.addEventListener("click", reset);

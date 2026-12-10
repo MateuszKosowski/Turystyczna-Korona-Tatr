@@ -56,10 +56,15 @@
             <span><i class="dot"></i> jeszcze nie</span>
           </div>
 
-          <button class="map-reset" type="button" data-atlas-reset hidden>Cała makieta</button>
+          <div class="map-tools">
+            <button class="map-button" type="button" data-atlas-reset hidden>Cała makieta</button>
+            <button class="map-button" type="button" data-atlas-trails aria-pressed="true" hidden>
+              <span class="trail-swatch" aria-hidden="true"></span> Szlaki
+            </button>
+          </div>
 
           <p class="map-note">
-            Przewyższenie ×1,8. Teren: Terrain Tiles (SRTM, EU-DEM). Położenie szczytów: © autorzy OpenStreetMap.
+            Przewyższenie ×1,8. Teren: Terrain Tiles (SRTM, EU-DEM). Szczyty, szlaki i stawy: © autorzy OpenStreetMap.
             <span class="map-hint">Przeciągnij, aby obrócić. Ctrl i kółko przybliża. Kliknij znacznik, aby zobaczyć miejsce w wykazie.</span>
           </p>
         </div>

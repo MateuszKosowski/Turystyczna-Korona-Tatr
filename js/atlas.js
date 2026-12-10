@@ -212,6 +212,16 @@ if (data && list) {
           selectedId = null;
           highlightRow(null);
         });
+
+        const trailsButton = document.querySelector("[data-atlas-trails]");
+        if (atlas.hasTrails) {
+          trailsButton.hidden = false;
+          trailsButton.addEventListener("click", () => {
+            const visible = trailsButton.getAttribute("aria-pressed") !== "true";
+            trailsButton.setAttribute("aria-pressed", String(visible));
+            atlas.setTrailsVisible(visible);
+          });
+        }
         status.remove();
         render();
       })
