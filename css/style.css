@@ -3322,12 +3322,19 @@ body:has(.gallery-lightbox[open]) {
     linear-gradient(90deg, rgba(255, 255, 255, 0.28), transparent 6%, transparent 78%, rgba(90, 65, 30, 0.12) 91%, rgba(55, 38, 15, 0.34) 100%),
     var(--paper-texture),
     var(--paper);
+  /* stos stron: u dołu prosto w dół (styka się z prawą kartką pod grzbietem),
+     na zewnętrznym brzegu w bok */
   box-shadow:
-    -1px 2px 0 var(--paper-edge),
-    -2px 3px 0 #ddd5c2,
-    -3px 4px 0 var(--paper-edge),
-    -4px 5px 0 #d9d0bc,
-    -5px 6px 0 #bfb59f;
+    0 1px 0 var(--paper-edge),
+    0 2px 0 #ddd5c2,
+    0 3px 0 var(--paper-edge),
+    0 4px 0 #d9d0bc,
+    0 5px 0 #bfb59f,
+    -1px 0 0 var(--paper-edge),
+    -2px 1px 0 #ddd5c2,
+    -3px 2px 0 var(--paper-edge),
+    -4px 3px 0 #d9d0bc,
+    -5px 4px 0 #bfb59f;
 }
 
 .book-page-stamps {
@@ -3337,11 +3344,16 @@ body:has(.gallery-lightbox[open]) {
     var(--paper-texture),
     var(--paper);
   box-shadow:
-    1px 2px 0 var(--paper-edge),
-    2px 3px 0 #ddd5c2,
-    3px 4px 0 var(--paper-edge),
-    4px 5px 0 #d9d0bc,
-    5px 6px 0 #bfb59f;
+    0 1px 0 var(--paper-edge),
+    0 2px 0 #ddd5c2,
+    0 3px 0 var(--paper-edge),
+    0 4px 0 #d9d0bc,
+    0 5px 0 #bfb59f,
+    1px 0 0 var(--paper-edge),
+    2px 1px 0 #ddd5c2,
+    3px 2px 0 var(--paper-edge),
+    4px 3px 0 #d9d0bc,
+    5px 4px 0 #bfb59f;
 }
 
 .book-page-text {
