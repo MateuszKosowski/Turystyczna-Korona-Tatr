@@ -23,6 +23,11 @@ ROOT = Path(__file__).resolve().parent.parent
 
 
 class NoCacheHandler(SimpleHTTPRequestHandler):
+    # HTTP/1.0 zamyka połączenie po każdym pliku, a Windows przy takim
+    # zamknięciu potrafi uciąć końcówkę odpowiedzi (niepełne zdjęcia w galerii).
+    # HTTP/1.1 trzyma połączenie otwarte i wysyła Content-Length.
+    protocol_version = "HTTP/1.1"
+
     def end_headers(self):
         self.send_header("Cache-Control", "no-cache")
         super().end_headers()

@@ -714,6 +714,8 @@ button {
   background: var(--surface);
   box-shadow: 0 1px 0 rgba(255, 255, 255, 0.025) inset;
   transition: border-color 220ms ease, box-shadow 220ms ease, transform 220ms ease;
+  /* stała warstwa: zdjęcia nie przerysowują się inaczej, gdy kafelek się unosi */
+  will-change: transform;
 }
 
 .participant-card:hover {
@@ -752,14 +754,15 @@ button {
 .participant-photo-frame::after {
   position: absolute;
   inset: 0;
-  background: linear-gradient(transparent 45%, rgba(17, 29, 25, 0.55) 75%, var(--surface));
+  /* pełny kolor tła już przed dolną krawędzią, żeby nie prześwitywał brzeg zdjęcia */
+  background: linear-gradient(transparent 45%, rgba(17, 29, 25, 0.55) 72%, var(--surface) 94%);
   content: "";
 }
 
-/* pasek 1400×170 nad ramką 1400×580: wysokość 170/580 ramki */
+/* pasek 1400×170 tuż nad ramką; 1 px zakładki, żeby między nimi nie było szczeliny */
 .participant-photo-peak {
   position: absolute;
-  top: calc(-100% * 170 / 580);
+  bottom: calc(100% - 1px);
   left: 0;
   display: block;
   width: 100%;

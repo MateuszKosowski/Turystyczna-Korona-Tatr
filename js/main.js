@@ -159,8 +159,8 @@ const completedPlaces = {
 const gesiaSzyjaPhotos = Object.freeze([
   Object.freeze({
     src: "assets/MK/Gęsia Szyja/1.webp",
-    width: 3072,
-    height: 3072,
+    width: 2560,
+    height: 2560,
     alt: "Drogowskaz zielonego szlaku prowadzącego na Rusinową Polanę i Gęsią Szyję",
     caption: "Początek szlaku na Gęsią Szyję",
   }),
@@ -173,15 +173,15 @@ const gesiaSzyjaPhotos = Object.freeze([
   }),
   Object.freeze({
     src: "assets/MK/Gęsia Szyja/3.webp",
-    width: 3072,
-    height: 3072,
+    width: 2560,
+    height: 2560,
     alt: "Mateusz na Rusinowej Polanie z panoramą Tatr w tle",
     caption: "Na Rusinowej Polanie",
   }),
   Object.freeze({
     src: "assets/MK/Gęsia Szyja/4.webp",
-    width: 3072,
-    height: 3072,
+    width: 2560,
+    height: 2560,
     alt: "Kamienisty szlak wśród jesiennej roślinności z panoramą Tatr",
     caption: "Podejście na Gęsią Szyję",
   }),
@@ -272,64 +272,64 @@ const profileEntries = Object.freeze({
       photos: Object.freeze([
         Object.freeze({
           src: "assets/MK/Rysy Słowacja/1.webp",
-          width: 9000,
-          height: 9000,
+          width: 2560,
+          height: 2558,
           alt: "Widok na Tatry Wysokie ze szlaku na Rysy od słowackiej strony",
           caption: "Widok ze szlaku na Tatry Wysokie",
         }),
         Object.freeze({
           src: "assets/MK/Rysy Słowacja/2.webp",
-          width: 9000,
-          height: 9000,
+          width: 2560,
+          height: 2560,
           alt: "Kadr z wejścia na Rysy od słowackiej strony",
           caption: "Na szlaku ze Szczyrbskiego Jeziora",
         }),
         Object.freeze({
           src: "assets/MK/Rysy Słowacja/3.webp",
-          width: 4096,
-          height: 4096,
+          width: 2560,
+          height: 2560,
           alt: "Kadr z wejścia na Rysy od słowackiej strony",
           caption: "W drodze na Rysy",
         }),
         Object.freeze({
           src: "assets/MK/Rysy Słowacja/4.webp",
-          width: 9000,
-          height: 9000,
+          width: 2560,
+          height: 2560,
           alt: "Drogowskaz na Rozdrożu nad Żabim Potokiem",
           caption: "Rozdroże nad Żabim Potokiem",
         }),
         Object.freeze({
           src: "assets/MK/Rysy Słowacja/5.webp",
-          width: 9000,
-          height: 9000,
+          width: 2560,
+          height: 2560,
           alt: "Kadr z wejścia na Rysy od słowackiej strony",
           caption: "Podejście czerwonym szlakiem",
         }),
         Object.freeze({
           src: "assets/MK/Rysy Słowacja/6.webp",
-          width: 9000,
-          height: 9000,
+          width: 2559,
+          height: 2560,
           alt: "Kadr z wejścia na Rysy od słowackiej strony",
           caption: "W Dolinie Żabiej Mięguszowieckiej",
         }),
         Object.freeze({
           src: "assets/MK/Rysy Słowacja/7.webp",
-          width: 9000,
-          height: 9000,
+          width: 2560,
+          height: 2560,
           alt: "Tablica przy Schronisku pod Rysami z widokiem na Tatry",
           caption: "Przy Schronisku pod Rysami",
         }),
         Object.freeze({
           src: "assets/MK/Rysy Słowacja/8.webp",
-          width: 9000,
-          height: 9000,
+          width: 2560,
+          height: 2560,
           alt: "Kadr z wejścia na Rysy od słowackiej strony",
           caption: "Górska panorama pod Rysami",
         }),
         Object.freeze({
           src: "assets/MK/Rysy Słowacja/9.webp",
-          width: 2994,
-          height: 2993,
+          width: 2560,
+          height: 2559,
           alt: "Grupa turystów na skalistym szczycie Rysów",
           caption: "Na Rysach",
         }),
@@ -349,8 +349,8 @@ const profileEntries = Object.freeze({
       photos: Object.freeze([
         Object.freeze({
           src: "assets/MK/Kasprowy Wierch/1.webp",
-          width: 9000,
-          height: 9000,
+          width: 2560,
+          height: 2560,
           alt: "Drogowskaz na zielonym szlaku w kierunku Kasprowego Wierchu",
           caption: "Drogowskaz na Myślenickich Turniach",
         }),
@@ -363,8 +363,8 @@ const profileEntries = Object.freeze({
         }),
         Object.freeze({
           src: "assets/MK/Kasprowy Wierch/3.webp",
-          width: 3024,
-          height: 3024,
+          width: 2560,
+          height: 2560,
           alt: "Grupa turystów na grzbiecie Kasprowego Wierchu",
           caption: "Na grzbiecie Kasprowego Wierchu",
         }),
@@ -377,15 +377,15 @@ const profileEntries = Object.freeze({
         }),
         Object.freeze({
           src: "assets/MK/Świnica/1.webp",
-          width: 9000,
-          height: 9000,
+          width: 2560,
+          height: 2560,
           alt: "Grań Liliowe na czerwonym szlaku w kierunku Świnicy",
           caption: "Czerwony szlak przez Liliowe",
         }),
         Object.freeze({
           src: "assets/MK/Świnica/2.webp",
-          width: 8999,
-          height: 9000,
+          width: 2560,
+          height: 2560,
           alt: "Drogowskaz na Liliowem wskazujący drogę na Świnicę",
           caption: "Drogowskaz na Liliowem",
         }),
@@ -398,29 +398,29 @@ const profileEntries = Object.freeze({
         }),
         Object.freeze({
           src: "assets/MK/Świnica/4.webp",
-          width: 2999,
-          height: 3000,
+          width: 2559,
+          height: 2560,
           alt: "Skaliste podejście czerwonym szlakiem pod Świnicę",
           caption: "Podejście pod Świnicę",
         }),
         Object.freeze({
           src: "assets/MK/Świnica/5.webp",
-          width: 3000,
-          height: 3000,
+          width: 2560,
+          height: 2560,
           alt: "Turyści na ubezpieczonym łańcuchami odcinku szlaku na Świnicę",
           caption: "Ubezpieczony odcinek szlaku",
         }),
         Object.freeze({
           src: "assets/MK/Świnica/6.webp",
-          width: 3024,
-          height: 3023,
+          width: 2560,
+          height: 2559,
           alt: "Turyści na stromym skalistym podejściu na Świnicę",
           caption: "Strome podejście na szczyt",
         }),
         Object.freeze({
           src: "assets/MK/Świnica/7.webp",
-          width: 9000,
-          height: 8999,
+          width: 2560,
+          height: 2560,
           alt: "Grupa turystów na szczycie Świnicy",
           caption: "Na szczycie Świnicy",
         }),
@@ -439,22 +439,22 @@ const profileEntries = Object.freeze({
       photos: Object.freeze([
         Object.freeze({
           src: "assets/MK/Szpiglasowy Wierch/1.webp",
-          width: 9000,
-          height: 9000,
+          width: 2560,
+          height: 2560,
           alt: "Turyści na szlaku wśród zielonych zboczy Doliny Roztoki",
           caption: "Szlak przez Dolinę Roztoki",
         }),
         Object.freeze({
           src: "assets/MK/Szpiglasowy Wierch/2.webp",
-          width: 9000,
-          height: 9000,
+          width: 2560,
+          height: 2560,
           alt: "Wodospad Siklawa spływający po skalnych ścianach",
           caption: "Wodospad Siklawa",
         }),
         Object.freeze({
           src: "assets/MK/Szpiglasowy Wierch/3.webp",
-          width: 8999,
-          height: 9000,
+          width: 2560,
+          height: 2560,
           alt: "Mateusz stojący na drewnianym mostku nad górskim potokiem",
           caption: "Mostek nad potokiem",
         }),
@@ -474,8 +474,8 @@ const profileEntries = Object.freeze({
         }),
         Object.freeze({
           src: "assets/MK/Szpiglasowy Wierch/6.webp",
-          width: 9000,
-          height: 9000,
+          width: 2560,
+          height: 2560,
           alt: "Mateusz siedzący na skalistym szczycie Szpiglasowego Wierchu",
           caption: "Na szczycie Szpiglasowego Wierchu",
         }),
@@ -495,8 +495,8 @@ const profileEntries = Object.freeze({
       photos: Object.freeze([
         Object.freeze({
           src: "assets/MK/Kasprowy Wierch/1.webp",
-          width: 9000,
-          height: 9000,
+          width: 2560,
+          height: 2560,
           alt: "Drogowskaz na zielonym szlaku w kierunku Kasprowego Wierchu",
           caption: "Drogowskaz na Myślenickich Turniach",
         }),
@@ -509,8 +509,8 @@ const profileEntries = Object.freeze({
         }),
         Object.freeze({
           src: "assets/MK/Kasprowy Wierch/3.webp",
-          width: 3024,
-          height: 3024,
+          width: 2560,
+          height: 2560,
           alt: "Grupa turystów na grzbiecie Kasprowego Wierchu",
           caption: "Na grzbiecie Kasprowego Wierchu",
         }),
@@ -551,29 +551,29 @@ const profileEntries = Object.freeze({
         ...gesiaSzyjaPhotos,
         Object.freeze({
           src: "assets/MK/Wielki Kopieniec/6.webp",
-          width: 3072,
-          height: 3072,
+          width: 2560,
+          height: 2560,
           alt: "Schody na skalistym szlaku schodzącym z Gęsiej Szyi wśród jesiennej roślinności",
           caption: "Zejście z Gęsiej Szyi",
         }),
         Object.freeze({
           src: "assets/MK/Wielki Kopieniec/7.webp",
-          width: 3072,
-          height: 3072,
+          width: 2560,
+          height: 2560,
           alt: "Drogowskaz na Waksmundzkiej Równi wskazujący czerwony szlak do Psiej Trawki",
           caption: "Waksmundzka Rówień",
         }),
         Object.freeze({
           src: "assets/MK/Wielki Kopieniec/8.webp",
-          width: 3072,
-          height: 3072,
+          width: 2560,
+          height: 2560,
           alt: "Drogowskaz w jesiennym lesie wskazujący zielony szlak na Wielki Kopieniec",
           caption: "Rozdroże w kierunku Wielkiego Kopieńca",
         }),
         Object.freeze({
           src: "assets/MK/Wielki Kopieniec/9.webp",
-          width: 3072,
-          height: 3072,
+          width: 2560,
+          height: 2560,
           alt: "Drewniane szałasy na Polanie Kopieniec z lasem i tatrzańskimi szczytami w tle",
           caption: "Polana Kopieniec",
         }),
@@ -1168,6 +1168,13 @@ function initializeProfileFolders() {
   renderFolders();
 }
 
+// Kafelek galerii pokazuje miniaturę 800 px (tools/build-thumbs.py),
+// pełne zdjęcie wczytuje się dopiero w podglądzie.
+function getThumbnailSrc(src) {
+  const slash = src.lastIndexOf("/");
+  return `${src.slice(0, slash)}/miniatury${src.slice(slash)}`;
+}
+
 function initializeEntryPage() {
   const entryPage = document.querySelector("[data-entry-person][data-entry-place]");
   if (!entryPage) return;
@@ -1218,7 +1225,7 @@ function initializeEntryPage() {
       );
       link.innerHTML = `
         <img
-          src="${photo.src}"
+          src="${getThumbnailSrc(photo.src)}"
           alt="${photo.alt}"
           width="${photo.width}"
           height="${photo.height}"
