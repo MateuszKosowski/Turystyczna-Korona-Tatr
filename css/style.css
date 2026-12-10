@@ -2930,6 +2930,8 @@ body:has(.gallery-lightbox[open]) {
 }
 
 .register-list {
+  /* trzyma też ukryte teksty .sr-only (position: absolute) wewnątrz listy */
+  position: relative;
   flex: 1;
   min-height: 0;
   margin: 0;
