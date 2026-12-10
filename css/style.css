@@ -2841,6 +2841,36 @@ body:has(.gallery-lightbox[open]) {
   letter-spacing: 0.01em;
 }
 
+/* Szczyt-punkt orientacyjny (Gerlach): podpis nad trójkątem na wierzchołku */
+.map-peak {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  color: #262a2b;
+  font-size: 0.75rem;
+  font-weight: 650;
+  line-height: 1.15;
+  text-shadow: 0 0 3px #e9ebe6, 0 0 3px #e9ebe6, 0 0 6px #e9ebe6;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.map-peak small {
+  color: #4d5550;
+  font-size: 0.66rem;
+  font-weight: 600;
+}
+
+.map-peak::after {
+  width: 0;
+  height: 0;
+  margin-top: 2px;
+  border-right: 5px solid transparent;
+  border-bottom: 8px solid #262a2b;
+  border-left: 5px solid transparent;
+  content: "";
+}
+
 /* --- wykaz obok makiety --- */
 
 .register {
@@ -2944,11 +2974,21 @@ body:has(.gallery-lightbox[open]) {
 }
 
 .register-height {
+  display: grid;
   color: var(--text-soft);
   font-size: 0.95rem;
   font-variant-numeric: tabular-nums;
   font-weight: 600;
   letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+
+.register-height small {
+  color: var(--muted);
+  font-size: 0.6rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  white-space: nowrap;
 }
 
 .register-main {
@@ -3115,10 +3155,6 @@ body:has(.gallery-lightbox[open]) {
 }
 
 @media (max-width: 480px) {
-  .map-place--minor {
-    display: none;
-  }
-
   .register-tools,
   .register-band,
   .register-source {

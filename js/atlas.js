@@ -26,7 +26,9 @@ if (data && mapRoot && list) {
     return {
       name: place.name,
       height: place.height,
-      who: who.length ? `zdobyli: ${who.join(" i ")}` : "jeszcze przed nami",
+      who: who.length === 0
+        ? "jeszcze przed nami"
+        : `${who.length === 1 ? "zdobył" : "zdobyli"}: ${who.join(" i ")}`,
     };
   };
 

@@ -56,11 +56,13 @@ const COORDS = {
 
 const REGION_LABELS = [
   { text: "Tatry Zachodnie", at: [49.2150, 19.7650] },
-  { text: "Tatry Wysokie", at: [49.1700, 20.1250] },
+  { text: "Tatry Wysokie", at: [49.2150, 20.1450] },
   { text: "Zakopane", at: [49.2960, 19.9550], town: true },
-  { text: "Štrbské Pleso", at: [49.1195, 20.0610], town: true },
-  { text: "Starý Smokovec", at: [49.1390, 20.2210], town: true, minor: true },
-  { text: "Tatranská Lomnica", at: [49.1650, 20.2800], town: true, minor: true },
+];
+
+// Najwyższy szczyt Tatr — poza listą TKT, ale warto go widzieć (OSM: Gerlachovský štít).
+const LANDMARK_PEAKS = [
+  { name: "Gerlach", height: 2655, at: [49.1640, 20.1339] },
 ];
 
 // ---------------------------------------------------------------------------
@@ -544,7 +546,6 @@ export async function createAtlas({ container, places, whoReached, describe, onS
   REGION_LABELS.forEach((label) => {
     const element = document.createElement("div");
     element.className = label.town ? "map-place map-place--town" : "map-place";
-    if (label.minor) element.classList.add("map-place--minor");
     element.textContent = label.text;
     const object = new CSS2DObject(element);
     const x = toX(label.at[1]);
@@ -552,6 +553,23 @@ export async function createAtlas({ container, places, whoReached, describe, onS
     object.position.set(x, toY(heightAt(x, z)) + (label.town ? 0.25 : 1.4), z);
     scene.add(object);
     regionLabels.push(object);
+  });
+
+  // Szczyty-punkty orientacyjne: trójkąt na wierzchołku i podpis nad nim.
+  LANDMARK_PEAKS.forEach((peak) => {
+    const element = document.createElement("div");
+    element.className = "map-peak";
+    const name = document.createElement("span");
+    name.textContent = peak.name;
+    const height = document.createElement("small");
+    height.textContent = `${peak.height} m`;
+    element.append(name, height);
+    const object = new CSS2DObject(element);
+    object.center.set(0.5, 1);
+    const x = toX(peak.at[1]);
+    const z = toZ(peak.at[0]);
+    object.position.set(x, toY(heightAt(x, z)) + 0.05, z);
+    scene.add(object);
   });
 
   const makeLabel = () => {

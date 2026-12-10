@@ -827,7 +827,7 @@ function createPlaceItem(place) {
   item.dataset.placeId = place.id;
 
   item.innerHTML = `
-    <span class="register-height">${place.height}<span class="sr-only"> m n.p.m.</span></span>
+    <span class="register-height">${place.height}<small>m n.p.m.</small></span>
     <span class="register-main">
       <span class="place-name">${place.name}</span>
       <span class="register-details">
