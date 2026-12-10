@@ -1,0 +1,739 @@
+/*
+  Strona główna — wariant "makieta".
+  Kolory zaczerpnięte z mapy turystycznej: papier, warstwice, grafit
+  i barwy znaków szlakowych (czerwony = Mateusz, niebieski = Artur).
+*/
+:root {
+  color-scheme: light;
+  --paper: #eceeea;
+  --paper-low: #e1e4de;
+  --paper-high: #f8f9f6;
+  --rock: #bfc4bb;
+  --rock-soft: #d3d7cf;
+  --ink: #262a2b;
+  --ink-soft: #596060;
+  --contour: #94643f;
+  --red: #c3262f;
+  --blue: #23569f;
+  --topbar: 3.5rem;
+  --gutter: clamp(1.25rem, 3vw, 2.75rem);
+  font-family: "Archivo", "Segoe UI", system-ui, sans-serif;
+  font-optical-sizing: auto;
+  font-synthesis: none;
+  background: var(--paper);
+  color: var(--ink);
+  -webkit-text-size-adjust: 100%;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-padding-top: 1rem;
+}
+
+body {
+  min-width: 320px;
+  margin: 0;
+  font-size: 1.0625rem;
+  line-height: 1.55;
+}
+
+a {
+  color: inherit;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+}
+
+a:hover {
+  text-decoration-color: var(--contour);
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+::selection {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.sr-only {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
+.skip-link {
+  position: fixed;
+  z-index: 50;
+  top: 0.75rem;
+  left: 0.75rem;
+  padding: 0.6rem 0.9rem;
+  background: var(--ink);
+  color: var(--paper);
+  transform: translateY(-200%);
+}
+
+.skip-link:focus {
+  transform: none;
+}
+
+/* Znak szlaku: biały – kolor – biały, jak na skale. */
+.mark {
+  --c: var(--ink);
+  display: inline-block;
+  flex: none;
+  width: 1.15em;
+  height: 0.78em;
+  border-radius: 1px;
+  background: linear-gradient(#fff 0 33.4%, var(--c) 33.4% 66.6%, #fff 66.6%);
+  box-shadow: 0 0 0 1px rgba(38, 42, 43, 0.28);
+  vertical-align: -0.05em;
+}
+
+.mark--red {
+  --c: var(--red);
+}
+
+.mark--blue {
+  --c: var(--blue);
+}
+
+.mark--empty {
+  background: none;
+  box-shadow: inset 0 0 0 1px var(--rock);
+}
+
+.dot {
+  display: inline-block;
+  width: 0.5em;
+  height: 0.5em;
+  border-radius: 50%;
+  background: var(--ink-soft);
+}
+
+/* Pasek górny */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  height: var(--topbar);
+  padding: 0 var(--gutter);
+  border-bottom: 1px solid var(--rock-soft);
+}
+
+.wordmark {
+  font-stretch: 62%;
+  font-weight: 800;
+  font-size: 1.35rem;
+  letter-spacing: 0.02em;
+  text-decoration: none;
+}
+
+.topnav {
+  display: flex;
+  gap: clamp(0.9rem, 2.4vw, 1.8rem);
+  font-size: 0.95rem;
+}
+
+.topnav a {
+  text-decoration: none;
+}
+
+.topnav a:hover {
+  text-decoration: underline;
+}
+
+/* Makieta + wykaz */
+.atlas {
+  display: grid;
+  grid-template-columns: minmax(22rem, 33rem) minmax(0, 1fr);
+  grid-template-areas: "copy map";
+  align-items: start;
+}
+
+.atlas-map {
+  grid-area: map;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  background:
+    radial-gradient(ellipse 70% 55% at 50% 52%, #f1f3ef 0%, transparent 70%),
+    var(--paper-low);
+  border-left: 1px solid var(--rock-soft);
+  overflow: hidden;
+}
+
+.atlas-canvas {
+  position: absolute;
+  inset: 0;
+}
+
+.atlas-canvas canvas {
+  display: block;
+  touch-action: none;
+  cursor: grab;
+}
+
+.atlas-canvas canvas:active {
+  cursor: grabbing;
+}
+
+.atlas-canvas.is-pointing canvas {
+  cursor: pointer;
+}
+
+.atlas-status {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  padding: 2rem;
+  color: var(--ink-soft);
+  text-align: center;
+}
+
+.wheel-hint {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  margin: 0;
+  padding: 0.55rem 0.9rem;
+  border-radius: 3px;
+  background: rgba(38, 42, 43, 0.86);
+  color: var(--paper-high);
+  font-size: 0.9375rem;
+  opacity: 0;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.atlas-canvas.show-wheel-hint ~ .wheel-hint {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .wheel-hint {
+    transition: opacity 200ms ease;
+  }
+}
+
+.map-legend {
+  position: absolute;
+  top: 1.1rem;
+  left: 1.25rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1.1rem;
+  font-size: 0.875rem;
+  color: var(--ink-soft);
+  pointer-events: none;
+}
+
+.map-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.map-reset {
+  position: absolute;
+  top: 0.8rem;
+  right: 1rem;
+  padding: 0.4rem 0.8rem;
+  border: 1px solid var(--rock);
+  border-radius: 3px;
+  background: var(--paper-high);
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.map-reset:hover {
+  border-color: var(--ink-soft);
+}
+
+.map-note {
+  position: absolute;
+  right: 1.25rem;
+  bottom: 1rem;
+  left: 1.25rem;
+  margin: 0;
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  color: var(--ink-soft);
+  text-shadow: 0 0 3px var(--paper-low), 0 0 6px var(--paper-low);
+  pointer-events: none;
+}
+
+.map-hint {
+  display: block;
+}
+
+/* Etykiety rysowane nad makietą (CSS2DRenderer) */
+.map-label {
+  padding: 0.3rem 0.5rem 0.35rem;
+  border-radius: 2px;
+  background: rgba(248, 249, 246, 0.94);
+  box-shadow: 0 1px 0 rgba(38, 42, 43, 0.12), 0 0 0 1px rgba(38, 42, 43, 0.1);
+  font-size: 0.8125rem;
+  line-height: 1.25;
+  white-space: nowrap;
+  transform: translateY(-1.1rem);
+  pointer-events: none;
+}
+
+.map-label strong {
+  display: block;
+  font-size: 0.9375rem;
+  font-weight: 650;
+}
+
+.map-label span {
+  color: var(--ink-soft);
+}
+
+.map-place {
+  font-family: "Source Serif 4", Georgia, serif;
+  font-style: italic;
+  font-size: 0.9375rem;
+  color: var(--ink-soft);
+  letter-spacing: 0.03em;
+  text-shadow: 0 0 3px var(--paper), 0 0 3px var(--paper), 0 0 6px var(--paper);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.map-place--town {
+  font-family: "Archivo", sans-serif;
+  font-style: normal;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: var(--ink);
+}
+
+/* Kolumna tekstu */
+.atlas-copy {
+  grid-area: copy;
+  min-width: 0;
+  padding: clamp(2.5rem, 7vh, 5rem) var(--gutter) 4rem;
+}
+
+h1 {
+  max-width: 9ch;
+  margin: 0;
+  font-stretch: 62%;
+  font-weight: 760;
+  font-size: clamp(3.2rem, 5.4vw, 5.6rem);
+  line-height: 0.9;
+  letter-spacing: -0.012em;
+}
+
+.lead {
+  max-width: 34ch;
+  margin: 1.4rem 0 0;
+  font-size: 1.1875rem;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+
+/* Postęp uczestników na jednej skali z progami odznak */
+.climbers {
+  margin-top: 2.6rem;
+}
+
+.climber {
+  display: block;
+  padding: 0.55rem 0 0.7rem;
+  text-decoration: none;
+}
+
+.climber-head {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+}
+
+.climber-name {
+  font-weight: 600;
+}
+
+.climber:hover .climber-name {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+}
+
+.climber-count {
+  margin-left: auto;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+.climber-count strong {
+  font-stretch: 75%;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+/* Pasek z nacięciami na progach 20 i 40 miejsc */
+.scale {
+  position: relative;
+  display: block;
+  height: 6px;
+  margin-top: 0.4rem;
+  background: var(--rock-soft);
+}
+
+.scale::after {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(var(--paper), var(--paper)) calc(100% / 3) 0 / 2px 100% no-repeat,
+    linear-gradient(var(--paper), var(--paper)) calc(200% / 3) 0 / 2px 100% no-repeat;
+  content: "";
+}
+
+.scale-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 0;
+}
+
+.scale-fill--red {
+  background: var(--red);
+}
+
+.scale-fill--blue {
+  background: var(--blue);
+}
+
+.scale-ticks {
+  position: relative;
+  height: 1.7rem;
+}
+
+.scale-ticks span {
+  position: absolute;
+  top: 0;
+  left: var(--at);
+  padding-top: 0.25rem;
+  font-size: 0.8125rem;
+  color: var(--ink-soft);
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+
+.scale-ticks span:last-child {
+  transform: translateX(-100%);
+}
+
+.scale-ticks b {
+  margin-right: 0.25rem;
+  font-weight: 650;
+  color: var(--ink);
+}
+
+/* Wykaz */
+.register {
+  margin-top: 3.5rem;
+}
+
+.register-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 0.9rem;
+  border-bottom: 2px solid var(--ink);
+}
+
+.register h2 {
+  margin: 0;
+  font-stretch: 75%;
+  font-weight: 700;
+  font-size: 1.75rem;
+  line-height: 1.1;
+}
+
+.register-count {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+
+.register-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  padding: 0.9rem 0;
+}
+
+.search {
+  flex: 1 1 12rem;
+}
+
+.search input {
+  width: 100%;
+  height: 2.4rem;
+  padding: 0 0.75rem;
+  border: 1px solid var(--rock);
+  border-radius: 3px;
+  background: var(--paper-high);
+}
+
+.search input::placeholder {
+  color: #7b817f;
+}
+
+.segmented {
+  display: flex;
+  border: 1px solid var(--rock);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.segmented button {
+  height: 2.4rem;
+  padding: 0 0.75rem;
+  border: 0;
+  background: var(--paper-high);
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+.segmented button + button {
+  border-left: 1px solid var(--rock);
+}
+
+.segmented button[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--paper-high);
+}
+
+.register-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.place {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  border-bottom: 1px solid var(--rock-soft);
+}
+
+.place-select {
+  display: grid;
+  grid-template-columns: 4.1rem minmax(0, 1fr);
+  align-items: baseline;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.6rem 0.4rem 0.6rem 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.place-height {
+  font-stretch: 75%;
+  font-weight: 650;
+  font-size: 1.25rem;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.place-name {
+  font-weight: 550;
+  line-height: 1.3;
+}
+
+.place-meta {
+  display: block;
+  font-size: 0.8125rem;
+  font-weight: 400;
+  color: var(--ink-soft);
+}
+
+.place-marks {
+  display: flex;
+  gap: 0.25rem;
+  padding-right: 0.25rem;
+}
+
+.place-marks a,
+.place-marks span {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 3px;
+}
+
+.place-marks a:hover {
+  background: var(--paper-high);
+}
+
+.place:hover,
+.place.is-hovered {
+  background: rgba(248, 249, 246, 0.6);
+}
+
+.place.is-selected {
+  background: var(--paper-high);
+  box-shadow: inset 3px 0 0 var(--ink);
+}
+
+.place.is-dim .place-height,
+.place.is-dim .place-name {
+  color: var(--ink-soft);
+}
+
+.register-empty {
+  padding: 1.5rem 0;
+  color: var(--ink-soft);
+}
+
+.register-empty strong {
+  display: block;
+  color: var(--ink);
+}
+
+.register-source,
+.noscript {
+  margin: 1.2rem 0 0;
+  font-size: 0.875rem;
+  color: var(--ink-soft);
+}
+
+/* O projekcie */
+.about {
+  display: grid;
+  grid-template-columns: minmax(22rem, 33rem) minmax(0, 1fr);
+  border-top: 1px solid var(--rock);
+}
+
+.about h2 {
+  margin: 0;
+  padding: 3rem var(--gutter);
+  font-stretch: 75%;
+  font-weight: 700;
+  font-size: 1.75rem;
+  line-height: 1.1;
+}
+
+.about-text {
+  max-width: 40rem;
+  padding: 3rem var(--gutter) 3.5rem;
+}
+
+.about-text p {
+  margin: 0 0 1rem;
+}
+
+.footer {
+  padding: 1.5rem var(--gutter) 2rem;
+  border-top: 1px solid var(--rock-soft);
+  font-size: 0.875rem;
+  color: var(--ink-soft);
+}
+
+.footer p {
+  margin: 0;
+}
+
+/* Tablet i telefon: makieta nad tekstem, przyklejona u góry */
+@media (max-width: 960px) {
+  .atlas {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "map" "copy";
+  }
+
+  .atlas-map {
+    z-index: 5;
+    height: 46vh;
+    height: 46svh;
+    border-left: 0;
+    border-bottom: 1px solid var(--rock);
+  }
+
+  .map-legend {
+    top: 0.7rem;
+    left: 0.9rem;
+    font-size: 0.8125rem;
+  }
+
+  .map-reset {
+    top: auto;
+    bottom: 0.7rem;
+    right: 0.7rem;
+  }
+
+  .map-note {
+    display: none;
+  }
+
+  .atlas-copy {
+    padding-top: 2rem;
+  }
+
+  .about {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .about h2 {
+    padding-bottom: 0;
+  }
+
+  .about-text {
+    padding-top: 1rem;
+  }
+}
+
+@media (max-width: 520px) {
+  .topnav a[href$=".html"] {
+    display: none;
+  }
+
+  .place-select {
+    grid-template-columns: 3.4rem minmax(0, 1fr);
+    gap: 0.6rem;
+  }
+
+  .place-height {
+    font-size: 1.0625rem;
+  }
+
+  .segmented button {
+    padding: 0 0.6rem;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .scale-fill {
+    transition: width 900ms cubic-bezier(0.2, 0.7, 0.2, 1) 300ms;
+  }
+}

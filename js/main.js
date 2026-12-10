@@ -1257,6 +1257,16 @@ document.querySelectorAll("[data-year]").forEach((element) => {
   element.textContent = new Date().getFullYear();
 });
 
+// Dane dla modułu mapy (js/atlas.js) — tylko do odczytu.
+window.TKT = Object.freeze({
+  places,
+  completedPlaces,
+  profileEntries,
+  countryNames,
+  personNames,
+  normalizeText,
+});
+
 initializePagePosition();
 initializeInternalNavigation();
 updateProfileSummaries();
