@@ -3257,6 +3257,12 @@ body:has(.gallery-lightbox[open]) {
 
 /* ===== O projekcie: rozłożona książeczka TKT z 60 polami na pieczątki ===== */
 
+/* Książeczka szersza niż reszta treści — rozkłada się na prawie cały ekran. */
+.container.container-wide {
+  max-width: 1400px;
+  width: calc(100% - 48px);
+}
+
 .project-book {
   --paper: #121e1a;
   --bronze: #c48a5c;
@@ -3350,7 +3356,7 @@ body:has(.gallery-lightbox[open]) {
 }
 
 .stamp-grid {
-  --stamp: clamp(20px, 2.15vw, 30px);
+  --stamp: clamp(20px, 2.3vw, 34px);
   display: grid;
   grid-template-columns: repeat(10, var(--stamp));
   gap: 7px;
@@ -3421,6 +3427,18 @@ body:has(.gallery-lightbox[open]) {
 .level-label small {
   color: var(--muted);
   font-size: 0.76rem;
+}
+
+@media (max-width: 760px) {
+  .container.container-wide {
+    width: calc(100% - 32px);
+  }
+}
+
+@media (max-width: 480px) {
+  .container.container-wide {
+    width: calc(100% - 24px);
+  }
 }
 
 @media (max-width: 860px) {
