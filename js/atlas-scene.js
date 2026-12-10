@@ -14,8 +14,8 @@ import { LineMaterial } from "three/addons/lines/LineMaterial.js";
 // ---------------------------------------------------------------------------
 
 const TERRAIN_URL = new URL("../assets/terrain/", import.meta.url);
-const BOUNDS = { west: 19.62, east: 20.27, south: 49.135, north: 49.305 };
-const KM_PER_DEG_LON = 72.75; // cos(49.2°) * 111.32
+const BOUNDS = { west: 19.62, east: 20.32, south: 49.07, north: 49.305 };
+const KM_PER_DEG_LON = 72.86; // cos(49.19°) * 111.32
 const KM_PER_DEG_LAT = 111.2;
 const LON_C = (BOUNDS.west + BOUNDS.east) / 2;
 const LAT_C = (BOUNDS.south + BOUNDS.north) / 2;
@@ -58,6 +58,9 @@ const REGION_LABELS = [
   { text: "Tatry Zachodnie", at: [49.2150, 19.7650] },
   { text: "Tatry Wysokie", at: [49.1700, 20.1250] },
   { text: "Zakopane", at: [49.2960, 19.9550], town: true },
+  { text: "Štrbské Pleso", at: [49.1195, 20.0610], town: true },
+  { text: "Starý Smokovec", at: [49.1390, 20.2210], town: true, minor: true },
+  { text: "Tatranská Lomnica", at: [49.1650, 20.2800], town: true, minor: true },
 ];
 
 // ---------------------------------------------------------------------------
@@ -509,6 +512,7 @@ export async function createAtlas({ container, places, whoReached, describe, onS
   REGION_LABELS.forEach((label) => {
     const element = document.createElement("div");
     element.className = label.town ? "map-place map-place--town" : "map-place";
+    if (label.minor) element.classList.add("map-place--minor");
     element.textContent = label.text;
     const object = new CSS2DObject(element);
     const x = toX(label.at[1]);
@@ -595,7 +599,7 @@ export async function createAtlas({ container, places, whoReached, describe, onS
     const target = new THREE.Vector3(0.5, 1.8, 0.6);
     const direction = viewDirection(HOME_AZIMUTH, 0.62);
     // Na wąskim ekranie cała bryła byłaby maleńka — kadrujemy środek pasma.
-    const distance = fitDistance(target, direction, narrow ? 1.5 : 1.04);
+    const distance = fitDistance(target, direction, narrow ? 1.5 : 0.97);
     return { target, position: target.clone().addScaledVector(direction, distance) };
   }
 
