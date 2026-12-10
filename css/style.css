@@ -3201,3 +3201,125 @@ body:has(.gallery-lightbox[open]) {
     gap: 0.65rem;
   }
 }
+
+/* ===== Scena 3D w nagłówku: kocioł Morskiego Oka z Rysami ===== */
+
+/* Rysunek SVG zostaje w HTML jako zapas; znika, gdy scena 3D ruszy. */
+.hero-stage {
+  position: absolute;
+  z-index: 1;
+  inset: -10% -14% -6% -10%;
+  pointer-events: none;
+  /* płótno nie ma twardych krawędzi */
+  -webkit-mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 72%, transparent 100%);
+  mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 72%, transparent 100%);
+}
+
+.hero-stage canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.hero-labels {
+  position: absolute;
+  z-index: 2;
+  inset: -10% -14% -6% -10%;
+  pointer-events: none;
+}
+
+.hero-visual.is-live .mountain-range,
+.hero-visual.is-live .contour,
+.hero-visual.is-live .summit-label,
+.hero-visual.is-live::after {
+  display: none;
+}
+
+.hero-peak,
+.hero-lake {
+  opacity: 0;
+  transition: opacity 700ms ease-out;
+}
+
+.is-risen .hero-peak,
+.is-risen .hero-lake {
+  opacity: 1;
+}
+
+/* Karta jak dawne .summit-label, z kreską w dół do wierzchołka */
+.hero-peak {
+  display: grid;
+  justify-items: center;
+}
+
+.hero-peak::after {
+  width: 1px;
+  height: 46px;
+  background: linear-gradient(var(--accent-light), rgba(239, 197, 143, 0.15));
+  content: "";
+}
+
+.hero-peak-card {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  min-width: 132px;
+  padding: 0.7rem 0.85rem;
+  column-gap: 0.7rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: rgba(11, 23, 19, 0.78);
+  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.25);
+  backdrop-filter: blur(10px);
+}
+
+.hero-peak-card > span {
+  grid-row: span 2;
+  align-self: center;
+  color: var(--accent-light);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.hero-peak-card strong {
+  color: var(--text);
+  font-size: 0.82rem;
+  line-height: 1.2;
+}
+
+.hero-peak-card small {
+  margin-top: 0.2rem;
+  color: var(--muted);
+  font-size: 0.68rem;
+}
+
+.hero-lake {
+  color: #cfe6e6;
+  font-size: 0.72rem;
+  font-style: italic;
+  letter-spacing: 0.02em;
+  text-shadow: 0 0 4px #09110f, 0 0 10px #09110f;
+  white-space: nowrap;
+}
+
+@media (max-width: 860px) {
+  .hero-visual.is-live {
+    margin-top: 2.5rem;
+  }
+
+  .hero-stage,
+  .hero-labels {
+    inset: -8% -6% -4% -6%;
+  }
+
+  .hero-peak::after {
+    height: 28px;
+  }
+}
+
+@media (max-width: 480px) {
+  .hero-peak-card {
+    min-width: 0;
+    padding: 0.55rem 0.7rem;
+  }
+}

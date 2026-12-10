@@ -28,7 +28,13 @@ class NoCacheHandler(SimpleHTTPRequestHandler):
         super().end_headers()
 
 
-class IPv6Server(ThreadingHTTPServer):
+class Server(ThreadingHTTPServer):
+    # Domyślna kolejka (5 połączeń) to za mało: przeglądarka otwiera naraz
+    # kilka połączeń, a nadmiarowe Windows zrywa (ERR_CONNECTION_RESET).
+    request_queue_size = 128
+
+
+class IPv6Server(Server):
     address_family = socket.AF_INET6
 
 
@@ -37,7 +43,7 @@ def main():
     handler = partial(NoCacheHandler, directory=str(ROOT))
     # „localhost” to w przeglądarce najpierw ::1, potem 127.0.0.1. Słuchamy na
     # obu — inaczej Windows przez ~2 s czeka na nieudane połączenie po IPv6.
-    servers = [ThreadingHTTPServer(("127.0.0.1", port), handler)]
+    servers = [Server(("127.0.0.1", port), handler)]
     try:
         servers.append(IPv6Server(("::1", port), handler))
     except OSError:
