@@ -1,1 +1,16 @@
+# Pobrane dane źródłowe dla skryptów w tools/
 tools/.cache/
+
+# Lokalna konfiguracja edytora / Claude Code
+.claude/
+.vscode/
+.idea/
+
+# Python
+__pycache__/
+*.pyc
+
+# Śmieci systemowe
+Thumbs.db
+desktop.ini
+.DS_Store
