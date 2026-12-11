@@ -10,6 +10,16 @@
     <meta name="theme-color" content="#09110f">
     <title>Turystyczna Korona Tatr — Mateusz i Artur</title>
     <link rel="icon" href="assets/icons/mountains.svg" type="image/svg+xml">
+    <script>
+      // Zastępczy rysunek w nagłówku czeka ukryty na scenę 3D (js/hero-scene.js).
+      // Jeśli scena nie ruszy w kilka sekund (np. nie wczytał się three.js),
+      // rysunek wraca.
+      document.documentElement.classList.add("js");
+      setTimeout(function () {
+        var visual = document.querySelector("[data-hero-visual]");
+        if (visual && !visual.classList.contains("is-live")) visual.classList.add("is-fallback");
+      }, 8000);
+    </script>
     <link rel="stylesheet" href="css/style.css">
     <script type="importmap">
       {

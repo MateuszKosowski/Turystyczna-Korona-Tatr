@@ -3340,10 +3340,16 @@ body:has(.gallery-lightbox[open]) {
   pointer-events: none;
 }
 
+/* Rysunek SVG jest tylko zapasem: z JS czeka ukryty, aż scena 3D ruszy
+   (is-live) albo zawiedzie (is-fallback). Bez JS widać go od razu. */
 .hero-visual.is-live .mountain-range,
 .hero-visual.is-live .contour,
 .hero-visual.is-live .summit-label,
-.hero-visual.is-live::after {
+.hero-visual.is-live::after,
+.js .hero-visual:not(.is-fallback) .mountain-range,
+.js .hero-visual:not(.is-fallback) .contour,
+.js .hero-visual:not(.is-fallback) .summit-label,
+.js .hero-visual:not(.is-fallback)::after {
   display: none;
 }
 

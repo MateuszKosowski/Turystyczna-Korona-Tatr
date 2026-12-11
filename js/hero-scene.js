@@ -404,5 +404,6 @@ if (visual) {
     console.warn("Scena 3D w nagłówku niedostępna, zostaje rysunek:", error);
     visual.querySelector(".hero-stage")?.remove();
     visual.querySelector(".hero-labels")?.remove();
+    visual.classList.add("is-fallback");
   });
 }
